@@ -1,16 +1,26 @@
 ---
-import MainLayout from '../../layouts/MainLayout.astro';
-import productos from '../../data/productos.json';
+import MainLayout from '../../../layouts/MainLayout.astro';
+import productos from '../../../data/productos.json';
+import { useTranslations } from '../../../i18n/ui';
 
-// Esta función es la que pedía el error: le dice a Astro qué páginas generar
+// 1. Combinamos los 6 idiomas con cada producto para que Astro genere todas las rutas válidas
 export function getStaticPaths() {
-  return productos.map((joya) => ({
-    params: { id: joya.id },
-    props: { joya },
-  }));
+  const idiomas = ['es', 'fr', 'it', 'en', 'nl', 'pt'];
+  
+  return idiomas.flatMap((lang) => {
+    return productos.map((joya) => {
+      return {
+        params: { lang: lang, id: joya.id },
+        props: { joya },
+      };
+    });
+  });
 }
 
+// 2. Extraemos el idioma actual y la joya correspondiente
+const { lang } = Astro.params;
 const { joya } = Astro.props;
+const t = useTranslations(lang);
 ---
 
 <MainLayout>

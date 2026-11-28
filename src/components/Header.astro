@@ -1,5 +1,9 @@
 ---
 // Componente Header Adaptativo
+
+// 1. Capturamos el idioma actual para que los enlaces sepan dónde estamos
+const { lang } = Astro.params;
+const idiomaActual = lang || 'es';
 ---
 
 <div class="fixed top-0 w-full z-50">
@@ -19,8 +23,9 @@
     <div
       class="text-xl sm:text-2xl font-serif tracking-[0.2em] uppercase flex items-center gap-2"
     >
+      <!-- 2. Actualizamos el enlace del logo para que no te saque del idioma -->
       <a
-        href="/"
+        href={`/${idiomaActual}/`}
         class="font-bold text-stone-900 hover:text-[#ddc84d] transition-colors"
         >LA BOUTIQUE</a
       >
@@ -31,8 +36,9 @@
       class="flex text-[10px] sm:text-xs tracking-widest uppercase text-stone-600 font-semibold items-center"
     >
       <li>
+        <!-- 3. Inyectamos el idioma en cada href -->
         <a
-          href="/catalogo"
+          href={`/${idiomaActual}/catalogo`}
           class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
           >Colección</a
         >
@@ -40,7 +46,7 @@
 
       <li>
         <a
-          href="/pulseras"
+          href={`/${idiomaActual}/pulseras`}
           class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
           >Pulseras</a
         >
@@ -48,7 +54,7 @@
 
       <li>
         <a
-          href="/cadenas"
+          href={`/${idiomaActual}/cadenas`}
           class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
           >Cadenas</a
         >

@@ -1,0 +1,59 @@
+---
+// 1. Añadimos un nivel más (../../) a las importaciones porque ahora estamos dentro de [lang]
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import productos from '../../data/productos.json';
+import { useTranslations } from '../../i18n/ui';
+
+// 2. Le decimos a Astro que fabrique el catálogo en los 6 idiomas
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'es' } },
+    { params: { lang: 'fr' } },
+    { params: { lang: 'it' } },
+    { params: { lang: 'en' } },
+    { params: { lang: 'nl' } },
+    { params: { lang: 'pt' } }
+  ];
+}
+
+// Obtenemos el idioma actual
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+
+// Lógica JS original: Buscamos 2 pulseras
+// (He limpiado el ! y el punto y coma doble que tenías al final para evitar errores)
+const masVendidos = productos.filter(joya => joya.categoria === 'Pulseras').slice(0,2);
+---
+
+<MainLayout>
+  <main class="pt-32 pb-20 px-10 max-w-7xl mx-auto min-h-screen">
+    <div class="text-center mb-16">
+      <h2 class="text-[#ddc84d] text-xs tracking-[0.3em] font-bold mb-4 uppercase">
+        Piezas Destacadas
+      </h2>
+      <h1 class="text-4xl font-serif font-light mb-4 uppercase">
+        Los Más Vendidos
+      </h1>
+      <p class="text-stone-500 max-w-xl mx-auto">
+        Una cuidada selección de nuestras piezas de oro 18K más codiciadas.
+      </p>
+    </div>
+
+   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12">
+      {masVendidos.map((joya) => (
+        
+        <!-- 3. EL CAMBIO CLAVE: Añadimos /${lang}/ a la ruta para mantener al cliente en su idioma -->
+        <a href={`/${lang}/joyas/${joya.id}`} class="block">
+          <ProductCard 
+            nombre={joya.nombre} 
+            precio={joya.precio} 
+            categoria={joya.categoria} 
+            imagen={joya.imagen} 
+          />
+        </a>
+
+      ))}
+    </div>
+  </main>
+</MainLayout>

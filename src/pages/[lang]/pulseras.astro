@@ -1,0 +1,44 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import productos from '../../data/productos.json';
+
+// Le decimos a Astro que genere esta página en todos los idiomas
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'es' } },
+    { params: { lang: 'fr' } },
+    { params: { lang: 'it' } },
+    { params: { lang: 'en' } },
+    { params: { lang: 'nl' } },
+    { params: { lang: 'pt' } }
+  ];
+}
+
+const { lang } = Astro.params;
+const pulseras = productos.filter(joya => joya.categoria === 'Pulseras');
+---
+
+<MainLayout>
+  <main class="pt-32 pb-20 px-10 max-w-7xl mx-auto min-h-screen">
+    <div class="text-center mb-16">
+      <h1 class="text-4xl font-serif font-light mb-4 uppercase">Pulseras de Oro</h1>
+      <p class="text-stone-500 max-w-xl mx-auto">
+        Elegancia en cada movimiento. Piezas atemporales forjadas en oro de 18 quilates.
+      </p>
+    </div>
+
+   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12">
+      {pulseras.map((joya) => (
+        <a href={`/${lang}/joyas/${joya.id}`} class="block">
+          <ProductCard 
+            nombre={joya.nombre} 
+            precio={joya.precio} 
+            categoria={joya.categoria} 
+            imagen={joya.imagen} 
+          />
+        </a>
+      ))}
+    </div>
+  </main>
+</MainLayout>

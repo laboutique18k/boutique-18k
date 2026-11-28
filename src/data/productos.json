@@ -1,26 +1,22 @@
 [
   {
-    "id": "cadena-singapur-18k",
-    "nombre": "Cadena Singapur",
-    "precio": "245.00",
+    "id": "cadena-oro-malla-18k",
+    "nombre": "Cadena de oro 18K 45cm",
+    "precio": "145.00",
     "categoria": "Cadenas"
   },
   {
-    "id": "cadena-veneciana-18k",
-    "nombre": "Cadena Veneciana Fina",
-    "precio": "280.00",
-    "categoria": "Cadenas"
+    "id": "pulsera-de-bolas",
+    "nombre": "Pulsera de oro 18K con bolitas",
+    "categoria": "Pulseras",
+    "precio": 269,
+    "imagen": "/images/pulsera-bola.jpg"
   },
   {
-    "id": "pulsera-barbada-18k",
-    "nombre": "Pulsera Barbada Clásica",
-    "precio": "350.00",
-    "categoria": "Pulseras"
-  },
-  {
-    "id": "pulsera-eslabon-cubano",
-    "nombre": "Pulsera Eslabón Cubano",
-    "precio": "520.00",
-    "categoria": "Pulseras"
+    "id": "pulsera-cordon-oro",
+    "nombre": "Pulsera de oro 18K cordón de soga",
+    "categoria": "Pulseras",
+    "precio": 690,
+    "imagen": "/images/pulsera-cordon.jpg"
   }
 ]
