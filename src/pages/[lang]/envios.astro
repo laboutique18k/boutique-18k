@@ -1,0 +1,44 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { useTranslations } from '../../I18n/ui';
+
+export function getStaticPaths() {
+  return ['es', 'fr', 'it', 'en', 'nl', 'pt'].map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+---
+
+<MainLayout titulo={t('envios')}>
+  <main>
+    <Encabezado antetitulo={t('pie.atencion')} titulo={t('envios')} />
+
+    <div class="max-w-3xl mx-auto px-6 py-20 sm:py-28 space-y-20 text-humo leading-relaxed">
+      <section data-reveal>
+        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{t('envios.seguros')}</h2>
+        <div class="space-y-4">
+          <p>{t('envios.intro')}</p>
+          <p>{t('envios.embalaje')}</p>
+        </div>
+        <dl class="mt-10 border-y border-oro/30 divide-y divide-oro/30">
+          {['peninsula', 'internacional'].map((zona) => (
+            <div class="py-5 sm:flex sm:justify-between sm:gap-10">
+              <dt class="text-noir">{t(`envios.${zona}`)}</dt>
+              <dd class="sm:text-right">{t(`envios.${zona}.plazo`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section data-reveal>
+        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{t('envios.politica')}</h2>
+        <div class="space-y-4">
+          <p>{t('envios.plazo')}</p>
+          <p>{t('envios.estado')}</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</MainLayout>

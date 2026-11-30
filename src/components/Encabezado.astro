@@ -1,0 +1,16 @@
+---
+// Banda de título oscura para las páginas interiores
+const { antetitulo, titulo, texto } = Astro.props;
+---
+
+<header class="relative overflow-hidden bg-noir text-marfil text-center px-6 py-20 sm:py-28 border-b border-oro/25">
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgb(201_164_92/0.28),transparent_65%)]"></div>
+  <div class="relative max-w-3xl mx-auto flex flex-col items-center">
+    {antetitulo && <p class="aparecer eyebrow text-oro mb-5">{antetitulo}</p>}
+    <h1 class="font-serif font-light text-4xl sm:text-6xl">
+      <span class="linea"><span style="--delay:120ms">{titulo}</span></span>
+    </h1>
+    <span class="filete aparecer my-6" style="--delay:500ms"></span>
+    {texto && <p class="aparecer text-marfil/65 leading-relaxed max-w-xl" style="--delay:600ms">{texto}</p>}
+  </div>
+</header>

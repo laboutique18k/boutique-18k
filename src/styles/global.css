@@ -1,6 +1,206 @@
 @import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond/wght.css";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/jost/wght.css";
+
+/* Los textos de los agentes no deben generar clases en la web */
+@source not "../../.claude";
+
+@theme {
+  --font-serif: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Jost Variable", system-ui, sans-serif;
+
+  --color-noir: #0d0b08;
+  --color-carbon: #17140f;
+  --color-marfil: #f6f1e8;
+  --color-arena: #ece4d4;
+  --color-oro: #c9a45c;
+  --color-oro-claro: #ecd9a6;
+  --color-oro-oscuro: #7a5d27;
+  --color-humo: #6b6356;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    font-variant-numeric: lining-nums;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-foco, var(--color-oro-oscuro));
+    outline-offset: 4px;
+  }
+  /* Zonas oscuras: dorado claro para que el foco se vea (no botones ni tarjetas sobre claro) */
+  :where(.cabecera, dialog.bg-noir, footer, section.bg-noir, main.bg-noir, header.bg-noir) {
+    --color-foco: var(--color-oro);
+  }
+  ::selection {
+    background: var(--color-oro);
+    color: var(--color-noir);
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* Texto con brillo de oro que se desplaza */
+  .texto-oro {
+    background: linear-gradient(
+      105deg,
+      #a8833c 0%,
+      #d9bc78 25%,
+      #fff3cc 40%,
+      #c9a45c 55%,
+      #a8833c 80%,
+      #d9bc78 100%
+    );
+    background-size: 220% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: brillo 7s linear infinite;
+    padding-right: 0.08em;
+  }
+
+  .filete {
+    display: block;
+    width: 4rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-oro), transparent);
+  }
+
+  /* Botones: línea fina que se define al señalarlos, sin rellenos ni movimiento */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 1.1rem 2.4rem;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color 0.4s ease,
+      opacity 0.2s ease;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    border-color: currentColor;
+  }
+  .btn:active {
+    opacity: 0.7;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .campo {
+    width: 100%;
+    background: transparent;
+    border-bottom: 1px solid rgb(13 11 8 / 0.2);
+    padding: 0.75rem 0;
+    transition: border-color 0.3s;
+  }
+  .campo:focus {
+    outline: none;
+    border-color: var(--color-oro-oscuro);
+  }
+  /* Con teclado, la línea del campo activo se ve más */
+  .campo:focus-visible {
+    box-shadow: 0 1px 0 var(--color-oro-oscuro);
+  }
+}
+
+/* ---------- Animaciones de scroll ---------- */
+/* Solo se oculta contenido si hay JS (clase .js en <html>) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.js [data-reveal].visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Titulares que suben línea a línea al cargar */
+.linea {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.12em;
+}
+.linea > span {
+  display: inline-block;
+  animation: subir 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.aparecer {
+  animation: aparecer 1.2s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+@keyframes brillo {
+  to {
+    background-position: -220% center;
+  }
+}
+@keyframes zoom-lento {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes linea-scroll {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Transición suave entre páginas (navegadores compatibles) */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  @view-transition {
+    navigation: none;
   }
 }

@@ -1,0 +1,124 @@
+---
+// Selector de idioma: botón discreto en la cabecera + panel a pantalla completa.
+import { IDIOMAS } from "../I18n/idiomas.js";
+import { useTranslations } from "../I18n/ui";
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+// En /fr/catalogo cambia solo el idioma y se queda en la misma página.
+const resto = Astro.url.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "") || "/";
+const destino = (codigo: string) => `/${codigo}${resto}`;
+---
+
+<button
+  type="button"
+  data-abrir-idiomas
+  aria-haspopup="dialog"
+  aria-label={t("idioma.cambiar")}
+  class="absolute right-2 top-2 sm:static flex items-center gap-2 p-3 sm:p-2 text-[11px] tracking-[0.2em] uppercase cursor-pointer hover:text-oro-claro transition-colors"
+>
+  <svg viewBox="0 0 20 20" class="hidden sm:block w-4 h-4" fill="none" stroke="currentColor" aria-hidden="true">
+    <circle cx="10" cy="10" r="8"></circle>
+    <path d="M2 10h16M10 2c5 5 5 11 0 16M10 2c-5 5-5 11 0 16"></path>
+  </svg>
+  <span data-idioma-actual>{lang}</span>
+</button>
+
+<dialog data-panel-idiomas aria-label={t("idioma.panel")} class="panel bg-noir text-marfil">
+  <div class="min-h-full flex flex-col px-6 sm:px-10 py-5">
+    <button
+      type="button"
+      data-cerrar-idiomas
+      aria-label={t("cerrar")}
+      class="self-end p-2 cursor-pointer text-marfil/70 hover:text-marfil transition-colors"
+    >
+      <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+    </button>
+
+    <ul class="lista m-auto flex flex-col items-center gap-1 sm:gap-2">
+      {
+        IDIOMAS.map(({ codigo, nombre }, i) => (
+          <li style={`--i:${i}`}>
+            <a
+              href={destino(codigo)}
+              lang={codigo}
+              hreflang={codigo}
+              data-idioma={codigo}
+              class="idioma block px-6 py-1 font-serif font-light text-[clamp(2.2rem,7.5svh,4.5rem)] leading-tight"
+            >
+              {nombre}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</dialog>
+
+<style>
+  /* Sin JavaScript el panel no se puede abrir: no se muestra un botón muerto */
+  :global(html:not(.js)) [data-abrir-idiomas] {
+    display: none;
+  }
+  .panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    opacity: 0;
+    overflow-y: auto;
+    transition:
+      opacity 0.4s ease,
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  .panel[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .panel[open] {
+      opacity: 0;
+    }
+  }
+  .panel[open] li {
+    animation: aparecer 0.6s ease both;
+    animation-delay: calc(var(--i) * 50ms + 100ms);
+  }
+  /* Al señalar un idioma, los demás se atenúan */
+  .idioma {
+    transition:
+      opacity 0.35s,
+      color 0.35s;
+  }
+  .idioma[aria-current] {
+    color: var(--color-oro);
+    font-style: italic;
+  }
+  .lista:has(.idioma:hover) .idioma:not(:hover) {
+    opacity: 0.3;
+  }
+</style>
+
+<script>
+  const panel = document.querySelector<HTMLDialogElement>("[data-panel-idiomas]");
+  const actual = window.__idioma;
+
+  document.querySelectorAll("[data-idioma-actual]").forEach((el) => (el.textContent = actual));
+  document.querySelector("[data-abrir-idiomas]")?.addEventListener("click", () => panel?.showModal());
+  document.querySelector("[data-cerrar-idiomas]")?.addEventListener("click", () => panel?.close());
+
+  panel?.querySelectorAll<HTMLAnchorElement>("[data-idioma]").forEach((enlace) => {
+    const codigo = enlace.dataset.idioma!;
+    if (codigo === actual) enlace.setAttribute("aria-current", "true");
+
+    // Único momento en que se guarda el idioma: al elegirlo. Se recuerda un año y manda sobre el país
+    enlace.addEventListener("click", () => {
+      enlace.search = location.search; // Conserva el filtro de la colección
+      document.cookie = `idioma=${codigo}; path=/; max-age=31536000; samesite=lax`;
+    });
+  });
+</script>

@@ -1,0 +1,62 @@
+---
+// Foto de la joya. Mientras un producto no tenga "imagen" en productos.json,
+// se muestra una composición con eslabones dibujados.
+import { useTranslations } from "../I18n/ui";
+
+const { nombre, categoria, imagen } = Astro.props;
+const t = useTranslations(Astro.params.lang);
+const esPulsera = categoria === "Pulseras";
+
+// Eslabones repartidos sobre un óvalo (pulsera) o sobre una curva (cadena)
+const total = esPulsera ? 34 : 30;
+const eslabones = Array.from({ length: total }, (_, i) => {
+  const t = i / (esPulsera ? total : total - 1);
+  const punto = (u: number) => {
+    if (esPulsera) {
+      const a = u * Math.PI * 2;
+      return { x: 200 + Math.cos(a) * 112, y: 250 + Math.sin(a) * 78 };
+    }
+    return { x: 70 + 260 * u, y: 120 + Math.sin(u * Math.PI) * 250 };
+  };
+  const p = punto(t);
+  const q = punto(t + 0.001);
+  const giro = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+  return { x: p.x.toFixed(1), y: p.y.toFixed(1), giro: giro.toFixed(1), alterno: i % 2 === 1 };
+});
+const idGradiente = `oro-${nombre.replace(/\W+/g, "-")}`;
+---
+
+{
+  imagen ? (
+    <img src={imagen} alt={nombre} loading="lazy" class="w-full h-full object-cover" />
+  ) : (
+    <div
+      role="img"
+      aria-label={`${nombre} (${t("joya.sinfoto")})`}
+      class="relative w-full h-full bg-[radial-gradient(ellipse_at_50%_35%,#3a3123_0%,#17140f_55%,#0d0b08_100%)]"
+    >
+      <svg viewBox="0 0 400 500" class="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id={idGradiente} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff0c4" />
+            <stop offset="0.45" stop-color="#c9a45c" />
+            <stop offset="1" stop-color="#7d5f28" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke={`url(#${idGradiente})`}>
+          {eslabones.map((e) => (
+            <ellipse
+              rx="15"
+              ry={e.alterno ? 4 : 9}
+              stroke-width={e.alterno ? 4 : 3}
+              transform={`translate(${e.x} ${e.y}) rotate(${e.giro})`}
+            />
+          ))}
+        </g>
+      </svg>
+      <span class="absolute bottom-5 inset-x-0 text-center text-[9px] tracking-[0.35em] uppercase text-oro-claro/60">
+        {t("joya.sinfoto")}
+      </span>
+    </div>
+  )
+}

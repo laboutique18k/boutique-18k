@@ -2,38 +2,46 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-// Hemos eliminado el ClientRouter para que la tienda sea 100% estable
+import { useTranslations } from "../I18n/ui";
+
+// El idioma sale de la dirección. /exito no lo lleva y lo indica con "idioma"
+const lang = Astro.props.idioma ?? Astro.params.lang ?? "es";
+const t = useTranslations(lang);
+const {
+  titulo,
+  descripcion = t("meta.descripcion"),
+  inmersiva = false, // true: el contenido empieza bajo la cabecera transparente
+} = Astro.props;
 ---
 
-<html lang="es">
+<!doctype html>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>LA BOUTIQUE | Oro 18KT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0d0b08" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo ? `${titulo} · LA BOUTIQUE` : `LA BOUTIQUE | ${t("meta.titulo")}`}</title>
+    <script is:inline define:vars={{ idioma: lang }}>
+      document.documentElement.classList.add("js");
+      window.__idioma = idioma;
+    </script>
   </head>
-  <body class="bg-stone-50 text-stone-900 font-sans antialiased overflow-x-hidden flex flex-col min-h-screen relative">
-    
-    <Header />
+  <body
+    class="bg-marfil text-noir font-sans font-light antialiased flex flex-col min-h-screen overflow-x-clip"
+  >
+    <Header lang={lang} />
 
-    <div class="flex-grow pt-32 sm:pt-28">
+    <!-- El contenido principal crecerá para empujar el footer abajo -->
+    <div class:list={["grow", !inmersiva && "pt-[92px] sm:pt-[73px]"]}>
       <slot />
     </div>
 
-    <Footer />
+    <Footer lang={lang} />
 
-    <!-- WIDGET DE IDIOMAS (Flotante) -->
-    <div class="gtranslate_wrapper fixed bottom-4 right-4 z-50 drop-shadow-lg"></div>
-
-    <!-- SCRIPTS DE TRADUCCIÓN AUTOMÁTICA -->
-    <script is:inline>
-      window.gtranslateSettings = {
-        "default_language": "es",
-        "detect_browser_language": true, 
-        "languages": ["es", "fr", "it", "en", "nl", "pt"], // Todos tus idiomas listos
-        "wrapper_selector": ".gtranslate_wrapper",
-        "design_style": "popup" 
-      }
+    <script>
+      import "../scripts/movimiento.js";
     </script>
-    <script src="https://cdn.gtranslate.net/widgets/latest/popup.js" defer is:inline></script>
   </body>
 </html>

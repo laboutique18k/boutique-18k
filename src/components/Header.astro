@@ -1,64 +1,84 @@
 ---
-// Componente Header Adaptativo
+import SelectorIdioma from "./SelectorIdioma.astro";
+import { useTranslations } from "../I18n/ui";
 
-// 1. Capturamos el idioma actual para que los enlaces sepan dónde estamos
-const { lang } = Astro.params;
-const idiomaActual = lang || 'es';
+// Cabecera: transparente arriba del todo y sólida al hacer scroll
+// Los enlaces mantienen el idioma en el que está navegando el cliente
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const enlaces = [
+  { href: `/${lang}/catalogo`, texto: t("coleccion") },
+];
+const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
 ---
 
-<div class="fixed top-0 w-full z-50">
-  <div
-    class="bg-stone-900 text-[#ddc84d] text-[9px] tracking-[0.3em] uppercase text-center py-2.5 flex justify-center items-center space-x-6 md:space-x-8 w-full border-b border-stone-800 px-4"
-  >
-    <span class="font-light text-center">Envío asegurado 24/48h</span>
-    <span class="hidden md:inline text-stone-600">|</span>
-    <span class="hidden md:inline font-light">Oro 18K Certificado</span>
-    <span class="hidden md:inline text-stone-600">|</span>
-    <span class="hidden md:inline font-light">Transacción Cifrada</span>
-  </div>
-
+<header
+  data-cabecera
+  class:list={["cabecera fixed top-0 inset-x-0 z-50 text-marfil", !sobrePortada && "fija"]}
+>
   <nav
-    class="w-full py-4 sm:py-6 px-4 sm:px-10 flex flex-col sm:flex-row justify-between items-center bg-stone-50/95 backdrop-blur-md border-b border-stone-200 shadow-sm gap-3 sm:gap-0"
+    class="barra relative flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-4 sm:px-10 py-3 sm:py-5 border-b"
   >
-    <div
-      class="text-xl sm:text-2xl font-serif tracking-[0.2em] uppercase flex items-center gap-2"
-    >
-      <!-- 2. Actualizamos el enlace del logo para que no te saque del idioma -->
-      <a
-        href={`/${idiomaActual}/`}
-        class="font-bold text-stone-900 hover:text-[#ddc84d] transition-colors"
-        >LA BOUTIQUE</a
-      >
-    </div>
+    <a href={`/${lang}/`} class="font-serif text-xl sm:text-2xl tracking-[0.24em] sm:tracking-[0.32em] uppercase whitespace-nowrap">
+      La Boutique
+    </a>
 
-    <!-- Enlaces: hemos añadido px-3 py-2 para que el área de "clic" sea más grande para los dedos -->
-    <ul
-      class="flex text-[10px] sm:text-xs tracking-widest uppercase text-stone-600 font-semibold items-center"
-    >
-      <li>
-        <!-- 3. Inyectamos el idioma en cada href -->
-        <a
-          href={`/${idiomaActual}/catalogo`}
-          class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
-          >Colección</a
-        >
-      </li>
-
-      <li>
-        <a
-          href={`/${idiomaActual}/pulseras`}
-          class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
-          >Pulseras</a
-        >
-      </li>
-
-      <li>
-        <a
-          href={`/${idiomaActual}/cadenas`}
-          class="block px-3 py-2 rounded-lg hover:text-[#ddc84d] active:bg-stone-200/50 active:scale-95 active:text-[#ddc84d] transition-all duration-150"
-          >Cadenas</a
-        >
-      </li>
+    <ul class="sm:ml-auto flex items-center text-[10px] sm:text-[11px] tracking-[0.18em] min-[360px]:tracking-[0.3em] uppercase">
+      {
+        enlaces.map(({ href, texto }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={ruta === href ? "page" : undefined}
+              class="enlace relative block px-2 min-[360px]:px-3 sm:px-4 py-2 active:text-oro transition-colors"
+            >
+              {texto}
+            </a>
+          </li>
+        ))
+      }
     </ul>
+
+    {/* En /exito no hay selector: recargaría la página sin el identificador del pago */}
+    {ruta !== "/exito" && <SelectorIdioma lang={lang} />}
   </nav>
-</div>
+</header>
+
+<style>
+  /* Sin JavaScript no se vuelve sólida al bajar: lo es desde el principio */
+  :global(html:not(.js)) .cabecera .barra {
+    background: rgb(13 11 8 / 0.92);
+  }
+  .barra {
+    border-color: rgb(201 164 92 / 0.18);
+    transition:
+      background-color 0.5s,
+      padding 0.4s;
+  }
+  .cabecera.fija .barra,
+  .cabecera.solida .barra {
+    background: rgb(13 11 8 / 0.92);
+    backdrop-filter: blur(14px);
+  }
+  @media (min-width: 640px) {
+    .cabecera.solida .barra {
+      padding-block: 0.75rem;
+    }
+  }
+  .enlace::after {
+    content: "";
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.15rem;
+    height: 1px;
+    background: var(--color-oro);
+    transform: scaleX(0);
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .enlace:hover::after,
+  .enlace[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+</style>

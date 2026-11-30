@@ -1,59 +1,107 @@
 ---
-// 1. Añadimos un nivel más (../../) a las importaciones porque ahora estamos dentro de [lang]
 import MainLayout from '../../layouts/MainLayout.astro';
+import Encabezado from '../../components/Encabezado.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import productos from '../../data/productos.json';
-import { useTranslations } from '../../i18n/ui';
+import { useTranslations } from '../../I18n/ui';
 
-// 2. Le decimos a Astro que fabrique el catálogo en los 6 idiomas
 export function getStaticPaths() {
-  return [
-    { params: { lang: 'es' } },
-    { params: { lang: 'fr' } },
-    { params: { lang: 'it' } },
-    { params: { lang: 'en' } },
-    { params: { lang: 'nl' } },
-    { params: { lang: 'pt' } }
-  ];
+  return ['es', 'fr', 'it', 'en', 'nl', 'pt'].map((lang) => ({ params: { lang } }));
 }
 
-// Obtenemos el idioma actual
 const { lang } = Astro.params;
 const t = useTranslations(lang);
 
-// Lógica JS original: Buscamos 2 pulseras
-// (He limpiado el ! y el punto y coma doble que tenías al final para evitar errores)
-const masVendidos = productos.filter(joya => joya.categoria === 'Pulseras').slice(0,2);
+// Filtros de la colección. El código es el de la dirección (?tipo=pulseras) y sale de la
+// categoría de productos.json en minúsculas. Para añadir otro, basta con sumarlo a la lista.
+const codigo = (categoria) => categoria.toLowerCase();
+const filtros = [
+  { tipo: '', texto: t('catalogo.todo') },
+  ...['Pulseras', 'Cadenas'].map((categoria) => ({ tipo: codigo(categoria), texto: t(`categoria.${categoria}`, categoria) })),
+];
 ---
 
-<MainLayout>
-  <main class="pt-32 pb-20 px-10 max-w-7xl mx-auto min-h-screen">
-    <div class="text-center mb-16">
-      <h2 class="text-[#ddc84d] text-xs tracking-[0.3em] font-bold mb-4 uppercase">
-        Piezas Destacadas
-      </h2>
-      <h1 class="text-4xl font-serif font-light mb-4 uppercase">
-        Los Más Vendidos
-      </h1>
-      <p class="text-stone-500 max-w-xl mx-auto">
-        Una cuidada selección de nuestras piezas de oro 18K más codiciadas.
-      </p>
-    </div>
+<MainLayout titulo={t('coleccion')}>
+  <main>
+    <Encabezado antetitulo={t('coleccion')} titulo={t('catalogo.titulo')} texto={t('catalogo.texto')} />
 
-   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12">
-      {masVendidos.map((joya) => (
-        
-        <!-- 3. EL CAMBIO CLAVE: Añadimos /${lang}/ a la ruta para mantener al cliente en su idioma -->
-        <a href={`/${lang}/joyas/${joya.id}`} class="block">
-          <ProductCard 
-            nombre={joya.nombre} 
-            precio={joya.precio} 
-            categoria={joya.categoria} 
-            imagen={joya.imagen} 
-          />
-        </a>
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 py-14 sm:py-20">
+      <nav aria-label={t('catalogo.filtrar')} class="flex justify-center gap-2 sm:gap-6 mb-12 sm:mb-16">
+        {filtros.map(({ tipo, texto }) => (
+          <a
+            href={tipo ? `?tipo=${tipo}` : `/${lang}/catalogo`}
+            data-filtro={tipo}
+            aria-current={tipo === '' ? 'true' : undefined}
+            class="filtro px-3 py-3 text-[11px] tracking-[0.24em] uppercase text-humo"
+          >
+            <span>{texto}</span>
+          </a>
+        ))}
+      </nav>
 
-      ))}
+      <div class="flex flex-wrap justify-center gap-x-3 gap-y-10 sm:gap-x-8 sm:gap-y-16">
+        {productos.map((joya, i) => (
+          <a
+            href={`/${lang}/joyas/${joya.id}`}
+            data-tipo={codigo(joya.categoria)}
+            class="block w-[calc(50%-0.375rem)] sm:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]"
+          >
+            <ProductCard {...joya} delay={(i % 3) * 120} />
+          </a>
+        ))}
+      </div>
+
+      {/* Va justo después de las piezas para aplicar el filtro antes de que se vean */}
+      <script is:inline>
+        (function () {
+          var filtros = document.querySelectorAll('[data-filtro]');
+          var piezas = document.querySelectorAll('[data-tipo]');
+
+          function filtrar() {
+            var pedido = new URLSearchParams(location.search).get('tipo') || '';
+            // Un filtro que no existe muestra todas las piezas
+            var tipo = Array.from(filtros).some(function (f) { return f.dataset.filtro === pedido; }) ? pedido : '';
+            piezas.forEach(function (p) { p.hidden = tipo !== '' && p.dataset.tipo !== tipo; });
+            filtros.forEach(function (f) {
+              if (f.dataset.filtro === tipo) f.setAttribute('aria-current', 'true');
+              else f.removeAttribute('aria-current');
+            });
+          }
+
+          filtros.forEach(function (f) {
+            f.addEventListener('click', function (e) {
+              // Ctrl, Mayús... siguen abriendo el enlace en otra pestaña o ventana
+              if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              history.replaceState(null, '', f.href);
+              filtrar();
+            });
+          });
+
+          filtrar();
+        })();
+      </script>
     </div>
   </main>
 </MainLayout>
+
+<style>
+  .filtro span {
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.4s ease,
+      border-color 0.4s ease;
+  }
+  .filtro:hover span,
+  .filtro[aria-current="true"] span {
+    color: var(--color-noir);
+  }
+  .filtro[aria-current="true"] span {
+    border-color: var(--color-oro-oscuro);
+  }
+  /* Sin JavaScript los filtros no funcionan: se ven todas las piezas */
+  :global(html:not(.js)) nav:has(> .filtro) {
+    display: none;
+  }
+</style>

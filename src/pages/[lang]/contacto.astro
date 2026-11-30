@@ -1,0 +1,45 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { useTranslations } from '../../I18n/ui';
+
+export function getStaticPaths() {
+  return ['es', 'fr', 'it', 'en', 'nl', 'pt'].map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+---
+
+<MainLayout titulo={t('contacto')}>
+  <main>
+    <Encabezado
+      antetitulo={t('contacto.antetitulo')}
+      titulo={t('contacto')}
+      texto={t('contacto.texto')}
+    />
+
+    <div class="max-w-5xl mx-auto px-6 sm:px-10 py-20 sm:py-28 flex flex-col md:flex-row gap-16">
+      <div data-reveal class="w-full md:w-1/3 space-y-8">
+        <div>
+          <h2 class="eyebrow text-oro-oscuro mb-2">{t('contacto.email')}</h2>
+          <p class="font-serif text-xl break-words">laboutique18k@gmail.com</p>
+        </div>
+        <div>
+          <h2 class="eyebrow text-oro-oscuro mb-2">{t('contacto.sede')}</h2>
+          <p class="font-serif text-xl">{t('contacto.pais')}<br />{t('contacto.online')}</p>
+        </div>
+        <div>
+          <h2 class="eyebrow text-oro-oscuro mb-2">{t('contacto.horario')}</h2>
+          <p class="font-serif text-xl">{t('contacto.dias')}<br />9:00 – 18:00</p>
+        </div>
+      </div>
+
+      <div data-reveal style="--delay:150ms" class="w-full md:w-2/3 bg-white/70 p-6 min-[360px]:p-8 lg:p-12 border border-oro/30">
+        <h2 class="font-serif text-3xl mb-4">{t('contacto.escribenos')}</h2>
+        <p class="text-humo leading-relaxed mb-8">{t('contacto.duda')}</p>
+        <a href="mailto:laboutique18k@gmail.com" class="btn">{t('contacto.boton')}</a>
+      </div>
+    </div>
+  </main>
+</MainLayout>

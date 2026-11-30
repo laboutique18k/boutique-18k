@@ -1,43 +1,35 @@
 ---
+import JoyaVisual from "./JoyaVisual.astro";
+import { formatearPrecio, useTranslations } from "../I18n/ui";
+
+// Recibimos los datos como propiedades (props)
 export interface Props {
+  id: string;
   nombre: string;
-  precio: number | string;
+  precio: number;
   categoria: string;
-  imagen?: string; // Hacemos la imagen opcional por si alguna joya aún no la tiene
+  imagen?: string;
+  delay?: number;
 }
 
-const { nombre, precio, categoria, imagen = '/images/placeholder.jpg' } = Astro.props;
-
-// Nos aseguramos de que el precio siempre tenga 2 decimales, venga como número o como texto
-const precioFormateado = Number(precio).toFixed(2);
+const { id, precio, categoria, imagen, delay = 0 } = Astro.props;
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+const nombre = t(`producto.${id}`, Astro.props.nombre);
 ---
 
-<div class="group relative flex flex-col cursor-pointer h-full">
-  <!-- Contenedor de la foto: Estilo vertical (4/5) y fondo sutil gris claro -->
-  <div class="relative aspect-[4/5] overflow-hidden bg-[#fafafa] mb-3">
-    <img 
-      src={imagen} 
-      alt={nombre}
-      class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-1000 ease-out"
-    />
-    
-    <!-- Etiqueta inferior que aparece al hacer hover (Estilo catálogo premium) -->
-    <div class="absolute bottom-0 left-0 w-full p-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-      <span class="block w-full bg-stone-900/95 text-white text-center text-[9px] uppercase tracking-[0.2em] py-3">
-        Ver detalle
-      </span>
-    </div>
+<article data-reveal style={`--delay:${delay}ms`} class="group flex flex-col h-full">
+  <div class="relative w-full aspect-[4/5] overflow-hidden mb-6">
+    <JoyaVisual nombre={nombre} categoria={categoria} imagen={imagen} />
+    <!-- Etiqueta que sube con suavidad al pasar el ratón -->
+    <span class="eyebrow absolute bottom-0 inset-x-0 bg-noir/95 text-oro-claro text-center py-3 opacity-0 translate-y-full group-hover:opacity-100 group-hover:translate-y-0 transition-[translate,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]">
+      {t("joya.detalle")}
+    </span>
   </div>
 
-  <!-- Textos: Alineados a la izquierda, limpios y tipografía refinada -->
-  <div class="flex flex-col text-left px-1">
-    <span class="text-[9px] uppercase tracking-widest text-stone-400 mb-1">{categoria}</span>
-    
-    <!-- line-clamp-2 evita que si el nombre es muy largo rompa la estructura -->
-    <h3 class="font-sans text-xs sm:text-sm text-stone-800 mb-1.5 font-medium line-clamp-2 leading-relaxed">
-      {nombre}
-    </h3>
-    
-    <p class="text-sm font-semibold text-stone-900 mt-auto">{precioFormateado} €</p>
+  <div class="flex flex-col items-center text-center">
+    <span class="eyebrow text-oro-oscuro mb-2">{t(`categoria.${categoria}`, categoria)}</span>
+    <h3 class="font-serif text-lg sm:text-2xl leading-tight mb-1 line-clamp-3 sm:line-clamp-2">{nombre}</h3>
+    <span class="text-sm tracking-[0.15em] text-humo">{formatearPrecio(precio, lang)}</span>
   </div>
-</div>
+</article>

@@ -1,23 +1,8 @@
 ---
-// Redirección Inteligente de Servidor (Server-Side Redirect)
-// Este código se ejecuta en el servidor antes de enviar nada al cliente.
-// Garantiza la redirección sin fallos por AdBlockers, MetaMask o JS desactivado.
+// Envía a cada visitante a esta página en su idioma. Se ejecuta en el servidor en cada visita.
+import { irAlIdioma } from "../server/idioma.js";
 
-// 1. Leemos el idioma que tiene configurado el cliente en su navegador o móvil
-const acceptLanguage = Astro.request.headers.get('accept-language') || '';
+export const prerender = false;
 
-// 2. Extraemos las dos primeras letras en minúscula (ej: de "fr-FR" sacamos "fr")
-const userLang = acceptLanguage.split(',')[0].slice(0, 2).toLowerCase();
-
-// 3. Esta es nuestra lista de idiomas con los que la tienda trabaja
-const idiomasSoportados = ['es', 'fr', 'it', 'en', 'nl', 'pt'];
-
-// 4. Lógica de redirección instantánea
-if (idiomasSoportados.includes(userLang)) {
-  // Si habla uno de nuestros idiomas (ej. un francés), va a su carpeta nativa
-  return Astro.redirect(`/${userLang}/`);
-} else {
-  // Si entra alguien de un país que no tenemos (ej. Alemania, Japón o China), va a INGLÉS por defecto
-  return Astro.redirect('/en/');
-}
+return irAlIdioma(Astro);
 ---

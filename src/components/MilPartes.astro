@@ -1,0 +1,178 @@
+---
+// "18K" contado con oro: 1.000 granos dispersos; al bajar, 750 se vuelven oro
+// y forman el "18K". Los otros 250 se apagan. (18K = 750 partes de oro por 1.000)
+const { t, lang } = Astro.props;
+---
+
+<section data-mil-partes lang={lang} class="mil relative bg-noir text-marfil">
+  <div class="sticky top-0 h-svh overflow-hidden">
+    <canvas class="absolute inset-0 w-full h-full" role="img" aria-label="18K"></canvas>
+
+    <p class="intro absolute inset-x-0 top-[20%] px-6 text-center font-serif font-light text-3xl sm:text-5xl">
+      {t("oro.intro")}
+    </p>
+
+    <div class="absolute inset-x-0 bottom-[9%] px-6 text-center">
+      <p class="font-serif font-light text-5xl sm:text-7xl text-oro-claro lining-nums tabular-nums" data-contador>750</p>
+      <p class="mt-2 text-sm sm:text-base text-marfil/75">{t("oro.contador")}</p>
+      <p class="final mt-5 font-serif italic text-2xl sm:text-3xl">{t("oro.final")}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mil {
+    height: 300vh;
+  }
+  .intro {
+    opacity: calc(1 - var(--avance, 1) * 4);
+  }
+  .final {
+    opacity: calc((var(--avance, 1) - 0.8) * 6);
+  }
+  :global(html:not(.js)) .intro {
+    opacity: 1;
+  }
+  :global(html:not(.js)) .mil {
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mil {
+      height: auto;
+    }
+  }
+</style>
+
+<script>
+  const seccion = document.querySelector<HTMLElement>("[data-mil-partes]");
+  const lienzo = seccion?.querySelector("canvas");
+  const ctx = lienzo?.getContext("2d");
+  const contador = seccion?.querySelector("[data-contador]");
+
+  if (seccion && lienzo && ctx && contador) {
+    const TOTAL = 1000;
+    const ORO = 750;
+    const TONOS = ["#fff0c4", "#ecd9a6", "#d9bc78", "#c9a45c", "#a8833c"];
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const limitar = (n: number) => Math.min(1, Math.max(0, n));
+    const suavizar = (n: number) => n * n * (3 - 2 * n);
+
+    // Posiciones de partida fijas (0..1) para que al cambiar de tamaño no salten
+    const granos = Array.from({ length: TOTAL }, (_, i) => ({
+      u: Math.random(),
+      v: Math.random(),
+      retraso: Math.random() * 0.35,
+      curva: (Math.random() - 0.5) * 160,
+      tono: TONOS[i % TONOS.length],
+      x: 0,
+      y: 0,
+    }));
+
+    let ancho = 0;
+    let alto = 0;
+    let radio = 2;
+    let avance = 0;
+    let visible = false;
+    let pedido = 0;
+
+    // Busca 750 puntos repartidos por dentro de las letras "18K"
+    function calcularDestinos() {
+      const tam = Math.min(ancho * 0.5, alto * 0.48);
+      const aux = document.createElement("canvas");
+      aux.width = ancho;
+      aux.height = alto;
+      const c = aux.getContext("2d", { willReadFrequently: true })!;
+      // Jost: en Cormorant el "1" antiguo parece una "I"
+      c.font = `500 ${tam}px "Jost Variable", system-ui, sans-serif`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("18K", ancho / 2, alto * 0.42);
+      const { data } = c.getImageData(0, 0, ancho, alto);
+
+      let puntos: { x: number; y: number }[] = [];
+      let paso = 16;
+      for (; paso >= 2; paso -= 0.25) {
+        puntos = [];
+        for (let y = 0; y < alto; y += paso) {
+          for (let x = 0; x < ancho; x += paso) {
+            if (data[(Math.floor(y) * ancho + Math.floor(x)) * 4 + 3] > 128) puntos.push({ x, y });
+          }
+        }
+        if (puntos.length >= ORO) break;
+      }
+      radio = Math.max(1.1, paso * 0.36);
+      // Quita los sobrantes repartidos para no dejar huecos visibles
+      const salto = puntos.length / ORO;
+      for (let i = 0; i < ORO; i++) {
+        const p = puntos[Math.floor(i * salto)];
+        if (p) Object.assign(granos[i], p);
+      }
+    }
+
+    function dibujar() {
+      ctx!.clearRect(0, 0, ancho, alto);
+      granos.forEach((g, i) => {
+        const x0 = g.u * ancho;
+        const y0 = g.v * alto;
+        const p = suavizar(limitar((avance * 1.3 - g.retraso) / 0.8));
+        const esOro = i < ORO;
+        const x = esOro ? x0 + (g.x - x0) * p + Math.sin(p * Math.PI) * g.curva : x0;
+        const y = esOro ? y0 + (g.y - y0) * p : y0 + p * 60;
+
+        ctx!.globalAlpha = esOro ? 0.35 + 0.65 * p : 0.35 * (1 - p);
+        ctx!.fillStyle = esOro && p > 0.05 ? g.tono : "#8d8577";
+        ctx!.beginPath();
+        ctx!.arc(x, y, esOro ? 1.2 + (radio - 1.2) * p : 1.2, 0, Math.PI * 2);
+        ctx!.fill();
+      });
+      ctx!.globalAlpha = 1;
+
+      contador!.textContent = String(Math.round(limitar(avance / 0.88) * ORO));
+      seccion!.style.setProperty("--avance", avance.toFixed(3));
+    }
+
+    function objetivo() {
+      if (quieto.matches) return 1;
+      const caja = seccion!.getBoundingClientRect();
+      // Termina antes del final para que el "18K" se quede un momento en pantalla
+      return limitar(-caja.top / ((caja.height - alto) * 0.82));
+    }
+
+    function fotograma() {
+      pedido = 0;
+      const meta = objetivo();
+      const resta = meta - avance;
+      avance = quieto.matches || Math.abs(resta) < 0.001 ? meta : avance + resta * 0.14;
+      dibujar();
+      if (visible && avance !== meta) pedir();
+    }
+    function pedir() {
+      if (!pedido) pedido = requestAnimationFrame(fotograma);
+    }
+
+    function ajustar() {
+      const nuevoAncho = Math.round(lienzo!.clientWidth);
+      const nuevoAlto = Math.round(lienzo!.clientHeight);
+      if (!nuevoAncho || !nuevoAlto) return;
+      ancho = nuevoAncho;
+      alto = nuevoAlto;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      lienzo!.width = ancho * dpr;
+      lienzo!.height = alto * dpr;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      calcularDestinos();
+      avance = objetivo();
+      dibujar();
+    }
+
+    new ResizeObserver(ajustar).observe(lienzo);
+    new IntersectionObserver(([entrada]) => {
+      visible = entrada.isIntersecting;
+      if (visible) pedir();
+    }).observe(seccion);
+    window.addEventListener("scroll", () => visible && pedir(), { passive: true });
+    quieto.addEventListener("change", ajustar);
+    // La tipografía puede llegar después: se recalculan las letras
+    document.fonts.load('500 100px "Jost Variable"', "18K").then(ajustar, () => {});
+  }
+</script>

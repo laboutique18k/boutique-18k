@@ -1,71 +1,179 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { useTranslations } from "../../i18n/ui";
+import MilPartes from "../../components/MilPartes.astro";
+// Ojo: la carpeta es "I18n" y en Vercel (Linux) las mayúsculas importan
+import { useTranslations } from "../../I18n/ui";
 
-// 1. Le decimos a Astro qué idiomas tiene que fabricar
 export function getStaticPaths() {
-  return [
-    { params: { lang: 'es' } },
-    { params: { lang: 'fr' } },
-    { params: { lang: 'it' } },
-    { params: { lang: 'en' } },
-    { params: { lang: 'nl' } },
-    { params: { lang: 'pt' } }
-  ];
+  return ['es', 'fr', 'it', 'en', 'nl', 'pt'].map((lang) => ({ params: { lang } }));
 }
 
-// 2. Astro lee en qué idioma estamos (ej: 'fr')
 const { lang } = Astro.params;
-
-// 3. Activamos el traductor para este idioma
 const t = useTranslations(lang);
+
+const srcset =
+  "/images/portada-900.webp 900w, /images/portada-1600.webp 1600w, /images/portada-2390.webp 2390w";
+
+const manifiesto = t("manifiesto");
+
+const colecciones = [
+  {
+    href: `/${lang}/catalogo?tipo=cadenas`,
+    titulo: t("categoria.Cadenas"),
+    texto: t("portada.cadenas"),
+    foco: "object-[25%_45%]",
+  },
+  {
+    href: `/${lang}/catalogo?tipo=pulseras`,
+    titulo: t("categoria.Pulseras"),
+    texto: t("portada.pulseras"),
+    foco: "object-[75%_60%]",
+  },
+];
+
+const garantias = [
+  { titulo: t("info.oro"), texto: t("info.oro.texto") },
+  { titulo: t("info.envios"), texto: t("info.envios.texto") },
+  { titulo: t("info.dias"), texto: t("info.dias.texto") },
+  { titulo: t("pago"), texto: t("info.pago.texto") },
+];
 ---
 
-<MainLayout>
-  <!-- Cambiamos a flex-col en móvil y flex-row (lg:flex-row) en escritorio -->
-  <main class="w-full min-h-screen flex flex-col lg:flex-row pt-24 lg:pt-0">
-    <!-- Columna Izquierda (Texto y Acción) -->
-    <div
-      class="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-24 py-12 lg:py-0 z-10"
-    >
-      <h2
-        class="text-[#ddc84d] text-xs lg:text-sm tracking-[0.3em] font-bold mb-4 uppercase"
-      >
-        {t('hero.subtitulo')}
-      </h2>
-      <h1 class="text-5xl lg:text-7xl font-serif font-light leading-tight mb-8">
-        {t('hero.titulo')} <br />
-        <span class="italic font-normal text-stone-500">{t('hero.titulo2')}</span>
-      </h1>
-      <p
-        class="text-base lg:text-lg text-stone-600 mb-10 max-w-md leading-relaxed"
-      >
-        {t('hero.descripcion')}
-      </p>
-      
-      <!-- Enlace con aspecto de botón -->
-      <!-- Fíjate que el href ahora también incluye el idioma: /es/catalogo, /fr/catalogo... -->
-      <a
-        href={`/${lang}/catalogo`} 
-        class="bg-stone-900 text-white w-fit px-8 py-4 tracking-widest uppercase text-xs active:scale-95 active:bg-stone-800 transition-all duration-200 inline-block"
-      >
-        {t('hero.boton')}
-      </a>
-    </div>
-
-    <!-- Columna Derecha (Imagen) -->
-    <div
-      class="w-full lg:w-1/2 min-h-[50vh] lg:min-h-screen bg-[#ddc84d]/5 border-t lg:border-t-0 lg:border-l border-[#ddc84d]/20 flex items-center justify-center p-8 lg:p-0"
-    >
-      <div
-        class="w-full max-w-2xl aspect-square border border-[#ddc84d] p-4 md:p-6 relative"
-      >
+<MainLayout inmersiva>
+  <main>
+    <!-- 1. Portada a pantalla completa -->
+    <section class="relative h-svh min-h-[36rem] overflow-hidden bg-noir text-marfil">
+      <div class="fondo-portada absolute inset-0">
         <img
-          src="/images/Portada.png"
-          alt="Cadena de Oro 18K"
-          class="w-full h-full object-cover shadow-sm"
+          src="/images/portada-1600.webp"
+          srcset={srcset}
+          sizes="(max-width: 700px) 250vw, 100vw"
+          alt={t("hero.imagen")}
+          fetchpriority="high"
+          class="w-full h-full object-cover object-[62%_center] animate-[zoom-lento_3.5s_cubic-bezier(0.16,1,0.3,1)_both]"
         />
       </div>
-    </div>
+      <div class="absolute inset-0 bg-linear-to-r from-noir/95 via-noir/60 to-noir/0"></div>
+      <div class="absolute inset-0 bg-linear-to-t from-noir/80 via-transparent to-noir/50"></div>
+
+      <div class="relative h-full max-w-7xl mx-auto px-6 sm:px-10 flex flex-col justify-end sm:justify-center pb-28 sm:pb-0 sm:pt-20">
+        <p lang={lang} class="aparecer eyebrow text-oro-claro mb-6" style="--delay:200ms">
+          {t("hero.subtitulo")}
+        </p>
+        <h1 lang={lang} class="font-serif font-light leading-[0.95] text-[clamp(3.5rem,11vw,9rem)] mb-8">
+          <span class="linea"><span style="--delay:300ms">{t("hero.titulo")}</span></span>
+          <span class="linea">
+            <span style="--delay:480ms"><em class="texto-oro">{t("hero.titulo2")}</em></span>
+          </span>
+        </h1>
+        <p lang={lang} class="aparecer max-w-md text-marfil/80 leading-relaxed mb-10" style="--delay:800ms">
+          {t("hero.descripcion")}
+        </p>
+        <div class="aparecer" style="--delay:1000ms">
+          <a href={`/${lang}/catalogo`} lang={lang} class="btn">{t("hero.boton")}</a>
+        </div>
+      </div>
+
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3" aria-hidden="true">
+        <span class="text-[9px] tracking-[0.4em] uppercase text-marfil/60">{t("hero.desliza")}</span>
+        <span class="relative block w-px h-10 overflow-hidden bg-marfil/15">
+          <span class="absolute inset-0 bg-oro-claro animate-[linea-scroll_2s_ease-in-out_infinite]"></span>
+        </span>
+      </div>
+    </section>
+
+    <!-- 2. Mil granos que se convierten en 18K -->
+    <MilPartes t={t} lang={lang} />
+
+    <!-- 3. Manifiesto que se ilumina palabra a palabra -->
+    <section class="py-32 sm:py-48 px-6">
+      <div class="max-w-4xl mx-auto flex flex-col items-center text-center">
+        <span class="filete mb-10"></span>
+        <p lang={lang} data-palabras class="font-serif font-light text-3xl sm:text-5xl leading-snug">
+          {manifiesto.split(" ").map((palabra) => (<><span class="transition-opacity duration-500">{palabra}</span>{" "}</>))}
+        </p>
+        <span class="filete mt-10"></span>
+      </div>
+    </section>
+
+    <!-- 4. Colecciones -->
+    <section class="pb-28 sm:pb-36 px-6 sm:px-10 max-w-7xl mx-auto">
+      <header data-reveal class="text-center mb-16">
+        <span class="eyebrow text-oro-oscuro">{t("portada.colecciones")}</span>
+        <h2 class="font-serif font-light text-4xl sm:text-6xl mt-4">{t("portada.elige")}</h2>
+      </header>
+
+      <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+        {
+          colecciones.map((c, i) => (
+            <a
+              href={c.href}
+              data-reveal
+              style={`--delay:${i * 150}ms`}
+              class="group relative block aspect-[3/4] overflow-clip bg-noir"
+            >
+              <div class="fondo-coleccion absolute -inset-y-16 inset-x-0">
+                <img
+                  src="/images/portada-1600.webp"
+                  alt=""
+                  loading="lazy"
+                  class:list={["w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110", c.foco]}
+                />
+              </div>
+              <div class="absolute inset-0 bg-linear-to-t from-noir/90 via-noir/20 to-transparent" />
+              <div class="absolute inset-4 border border-oro/30 group-hover:border-oro transition-colors duration-700" />
+              <div class="absolute bottom-0 inset-x-0 p-10 text-marfil text-center">
+                <h3 class="font-serif font-light text-4xl mb-2">{c.titulo}</h3>
+                <p class="text-sm text-marfil/70 mb-5">{c.texto}</p>
+                <span class="eyebrow text-oro-claro">{t("portada.descubrir")} →</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 5. Garantías -->
+    <section class="py-24 px-6 sm:px-10 max-w-7xl mx-auto">
+      <ul class="grid grid-cols-2 lg:grid-cols-4 gap-y-12 lg:divide-x lg:divide-oro/30">
+        {
+          garantias.map((g, i) => (
+            <li data-reveal style={`--delay:${i * 100}ms`} class="px-4 sm:px-8 text-center">
+              <h3 class="font-serif text-2xl sm:text-3xl text-oro-oscuro mb-3">{g.titulo}</h3>
+              <p class="text-sm text-humo leading-relaxed">{g.texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </main>
 </MainLayout>
+
+<style>
+  /* Parallax nativo: el navegador lo mueve a la vez que el scroll, sin retrasos ni saltos.
+     Donde no hay soporte, la foto simplemente se queda quieta. */
+  @supports (animation-timeline: scroll()) {
+    .fondo-portada {
+      animation: bajar-portada linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+    .fondo-coleccion {
+      animation: mover-coleccion linear both;
+      animation-timeline: view();
+    }
+  }
+  @keyframes bajar-portada {
+    to {
+      transform: translateY(18svh);
+    }
+  }
+  @keyframes mover-coleccion {
+    from {
+      transform: translateY(-3.5rem);
+    }
+    to {
+      transform: translateY(3.5rem);
+    }
+  }
+</style>

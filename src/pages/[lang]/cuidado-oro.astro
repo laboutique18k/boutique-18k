@@ -1,0 +1,39 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Encabezado from '../../components/Encabezado.astro';
+import { useTranslations } from '../../I18n/ui';
+
+export function getStaticPaths() {
+  return ['es', 'fr', 'it', 'en', 'nl', 'pt'].map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+
+const consejos = [1, 2, 3].map((n) => ({
+  numero: `0${n}`,
+  titulo: t(`cuidado.${n}`),
+  texto: t(`cuidado.${n}.texto`),
+}));
+---
+
+<MainLayout titulo={t('cuidado')}>
+  <main>
+    <Encabezado
+      titulo={t('cuidado.titulo')}
+      texto={t('cuidado.texto')}
+    />
+
+    <div class="max-w-4xl mx-auto px-6 py-20 sm:py-28">
+      {consejos.map((c) => (
+        <section data-reveal class="grid sm:grid-cols-[9rem_1fr] gap-4 sm:gap-10 py-12 border-b border-oro/30 last:border-0">
+          <span class="font-serif italic text-6xl text-oro leading-none">{c.numero}</span>
+          <div>
+            <h2 class="font-serif text-3xl mb-4">{c.titulo}</h2>
+            <p class="text-humo leading-relaxed">{c.texto}</p>
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</MainLayout>

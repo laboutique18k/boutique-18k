@@ -1,0 +1,53 @@
+---
+// Página a la que Stripe devuelve al cliente tras pagar (success_url en api/checkout.js).
+// Consulta el pago en Stripe, pero no crea ni envía pedidos.
+import MainLayout from "../layouts/MainLayout.astro";
+import { useTranslations } from "../I18n/ui";
+import { idiomaDelVisitante } from "../server/idioma.js";
+import { pagoConfirmado } from "../server/pago.js";
+
+export const prerender = false;
+
+// El identificador de la sesión va en la dirección: no se guarda en caché ni se envía a terceros.
+// La cabecera oculta aquí el selector de idioma para no perderlo al recargar.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+
+const pagado = await pagoConfirmado(Astro.url.searchParams.get("session_id"));
+
+const idioma = idiomaDelVisitante(Astro);
+const t = useTranslations(idioma);
+const estado = t(pagado ? "exito.ok" : "exito.estado");
+---
+
+<MainLayout titulo={estado} idioma={idioma}>
+  <main class="relative overflow-hidden bg-noir text-marfil text-center px-6 py-28 sm:py-40">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgb(201_164_92/0.22),transparent_60%)]"></div>
+
+    <div class="relative max-w-2xl mx-auto flex flex-col items-center">
+      <svg viewBox="0 0 80 80" class="aparecer w-20 h-20 mb-10 text-oro" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="40" cy="40" r="38" stroke-width="1" />
+        <path d={pagado ? "M25 41l10 10 21-22" : "M40 24v22M40 55v1"} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <p class="aparecer eyebrow text-oro mb-5" style="--delay:200ms">{estado}</p>
+      <h1 class="font-serif font-light text-5xl sm:text-7xl mb-2">
+        <span class="linea"><span style="--delay:300ms">{t(pagado ? "exito.ok.1" : "exito.no.1")}</span></span>
+        <span class="linea"><span style="--delay:450ms"><em class="texto-oro">{t(pagado ? "exito.ok.2" : "exito.no.2")}</em></span></span>
+      </h1>
+      <span class="filete my-8"></span>
+
+      <p class="aparecer text-marfil/75 leading-relaxed mb-4" style="--delay:700ms">
+        {t(pagado ? "exito.ok.texto" : "exito.no.texto")}
+      </p>
+      <p class="aparecer text-marfil/75 leading-relaxed mb-12" style="--delay:800ms">
+        {t("exito.duda")}
+        <a href="mailto:laboutique18k@gmail.com" class="text-oro-claro underline underline-offset-4 inline-block">laboutique18k@gmail.com</a>.
+      </p>
+
+      <div class="aparecer" style="--delay:950ms">
+        <a href={`/${idioma}/`} class="btn">{t("exito.volver")}</a>
+      </div>
+    </div>
+  </main>
+</MainLayout>
