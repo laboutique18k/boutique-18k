@@ -1,22 +1,17 @@
 [
-  {
-    "id": "cadena-oro-malla-18k",
-    "nombre": "Cadena de oro 18K 45cm",
-    "precio": 145,
-    "categoria": "Cadenas"
-  },
+
   {
     "id": "pulsera-de-bolas",
     "nombre": "Pulsera de oro 18K con bolitas",
     "categoria": "Pulseras",
     "precio": 269,
-    "imagen": "/images/pulsera-bola.jpg"
+    "imagen": "/images/pulseraBola.jpeg"
   },
   {
     "id": "pulsera-cordon-oro",
     "nombre": "Pulsera de oro 18K cordón de soga",
     "categoria": "Pulseras",
     "precio": 690,
-    "imagen": "/images/pulsera-cordon.jpg"
+    "imagen": "/images/pulseraCordon.jpeg"
   }
 ]

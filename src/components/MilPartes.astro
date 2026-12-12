@@ -1,45 +1,39 @@
 ---
-// "18K" contado con oro: 1.000 granos dispersos; al bajar, 750 se vuelven oro
+// "18K" contado con oro: 1.000 granos dispersos; al entrar en pantalla, 750 se vuelven oro
 // y forman el "18K". Los otros 250 se apagan. (18K = 750 partes de oro por 1.000)
 const { t, lang } = Astro.props;
 ---
 
-<section data-mil-partes lang={lang} class="mil relative bg-noir text-marfil">
-  <div class="sticky top-0 h-svh overflow-hidden">
-    <canvas class="absolute inset-0 w-full h-full" role="img" aria-label="18K"></canvas>
+<section
+  data-mil-partes
+  lang={lang}
+  class="mil relative bg-noir text-marfil min-h-[34rem] h-[min(86svh,52rem)] overflow-hidden"
+>
+  <canvas class="absolute inset-0 w-full h-full" role="img" aria-label="18K"></canvas>
 
-    <p class="intro absolute inset-x-0 top-[20%] px-6 text-center font-serif font-light text-3xl sm:text-5xl">
-      {t("oro.intro")}
-    </p>
+  <p class="intro absolute inset-x-0 top-[max(5.5rem,12%)] sm:top-[14%] px-6 text-center font-serif font-light text-3xl sm:text-5xl">
+    {t("oro.intro")}
+  </p>
 
-    <div class="absolute inset-x-0 bottom-[9%] px-6 text-center">
-      <p class="font-serif font-light text-5xl sm:text-7xl text-oro-claro lining-nums tabular-nums" data-contador>750</p>
-      <p class="mt-2 text-sm sm:text-base text-marfil/75">{t("oro.contador")}</p>
-      <p class="final mt-5 font-serif italic text-2xl sm:text-3xl">{t("oro.final")}</p>
-    </div>
+  <div class="absolute inset-x-0 bottom-[9%] px-6 text-center">
+    <p class="font-serif font-light text-5xl sm:text-7xl text-oro-claro leading-none lining-nums tabular-nums" data-contador>750</p>
+    <p class="mt-2 text-sm sm:text-base text-marfil/75">{t("oro.contador")}</p>
+    <p class="final mt-4 font-serif italic text-2xl sm:text-3xl">{t("oro.final")}</p>
   </div>
 </section>
 
 <style>
-  .mil {
-    height: 300vh;
+  :global(html.js) .mil {
+    --avance: 0;
   }
   .intro {
-    opacity: calc(1 - var(--avance, 1) * 4);
+    opacity: clamp(0, calc(1 - (var(--avance, 1) - 0.12) / 0.3), 1);
   }
   .final {
-    opacity: calc((var(--avance, 1) - 0.8) * 6);
+    opacity: clamp(0, calc((var(--avance, 1) - 0.68) / 0.3), 1);
   }
   :global(html:not(.js)) .intro {
     opacity: 1;
-  }
-  :global(html:not(.js)) .mil {
-    height: auto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mil {
-      height: auto;
-    }
   }
 </style>
 
@@ -53,17 +47,36 @@ const { t, lang } = Astro.props;
     const TOTAL = 1000;
     const ORO = 750;
     const TONOS = ["#fff0c4", "#ecd9a6", "#d9bc78", "#c9a45c", "#a8833c"];
+    const SPRITE = 32;
+    const RADIO_SPRITE = 14;
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
     const limitar = (n: number) => Math.min(1, Math.max(0, n));
     const suavizar = (n: number) => n * n * (3 - 2 * n);
+
+    function crearSprite(color: string) {
+      const c = document.createElement("canvas");
+      c.width = SPRITE;
+      c.height = SPRITE;
+      const g = c.getContext("2d");
+      if (g) {
+        g.fillStyle = color;
+        g.beginPath();
+        g.arc(SPRITE / 2, SPRITE / 2, RADIO_SPRITE, 0, Math.PI * 2);
+        g.fill();
+      }
+      return c;
+    }
+
+    const spriteGris = crearSprite("#8d8577");
+    const spritesOro = TONOS.map(crearSprite);
 
     // Posiciones de partida fijas (0..1) para que al cambiar de tamaño no salten
     const granos = Array.from({ length: TOTAL }, (_, i) => ({
       u: Math.random(),
       v: Math.random(),
-      retraso: Math.random() * 0.35,
-      curva: (Math.random() - 0.5) * 160,
-      tono: TONOS[i % TONOS.length],
+      retraso: Math.random() * 0.24,
+      curva: (Math.random() - 0.5) * 140,
+      indiceTono: i % TONOS.length,
       x: 0,
       y: 0,
     }));
@@ -72,82 +85,101 @@ const { t, lang } = Astro.props;
     let alto = 0;
     let radio = 2;
     let avance = 0;
-    let visible = false;
+    let animado = false;
     let pedido = 0;
+    let inicio = 0;
 
     // Busca 750 puntos repartidos por dentro de las letras "18K"
     function calcularDestinos() {
-      const tam = Math.min(ancho * 0.5, alto * 0.48);
+      const bloqueInferior = alto < 580 ? 180 : 215;
+      const tam = Math.max(48, Math.min(ancho * 0.44, alto * 0.42, (alto - bloqueInferior) * 0.62));
+      const centroY = Math.max(tam * 0.6, (alto - bloqueInferior * 0.72) * 0.48);
+
       const aux = document.createElement("canvas");
       aux.width = ancho;
       aux.height = alto;
-      const c = aux.getContext("2d", { willReadFrequently: true })!;
+      const c = aux.getContext("2d", { willReadFrequently: true });
+      if (!c) return;
       // Jost: en Cormorant el "1" antiguo parece una "I"
       c.font = `500 ${tam}px "Jost Variable", system-ui, sans-serif`;
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillText("18K", ancho / 2, alto * 0.42);
+      c.fillText("18K", ancho / 2, centroY);
       const { data } = c.getImageData(0, 0, ancho, alto);
 
+      const yMin = Math.max(0, Math.floor(centroY - tam * 0.75));
+      const yMax = Math.min(alto, Math.ceil(centroY + tam * 0.75));
       let puntos: { x: number; y: number }[] = [];
       let paso = 16;
-      for (; paso >= 2; paso -= 0.25) {
+      for (; paso >= 1; paso -= 0.25) {
         puntos = [];
-        for (let y = 0; y < alto; y += paso) {
+        for (let y = yMin; y < yMax; y += paso) {
           for (let x = 0; x < ancho; x += paso) {
             if (data[(Math.floor(y) * ancho + Math.floor(x)) * 4 + 3] > 128) puntos.push({ x, y });
           }
         }
         if (puntos.length >= ORO) break;
       }
+      if (!puntos.length) return;
       radio = Math.max(1.1, paso * 0.36);
       // Quita los sobrantes repartidos para no dejar huecos visibles
       const salto = puntos.length / ORO;
       for (let i = 0; i < ORO; i++) {
-        const p = puntos[Math.floor(i * salto)];
+        const p = puntos[Math.floor(i * salto) % puntos.length];
         if (p) Object.assign(granos[i], p);
       }
     }
 
     function dibujar() {
+      const reducido = quieto.matches;
+      const escala = SPRITE / (RADIO_SPRITE * 2);
       ctx!.clearRect(0, 0, ancho, alto);
-      granos.forEach((g, i) => {
+
+      for (let i = 0; i < TOTAL; i++) {
+        const g = granos[i];
+        const p = suavizar(limitar((avance - g.retraso) / 0.64));
+        const esOro = i < ORO;
+        if (!esOro && p >= 1) continue;
+
         const x0 = g.u * ancho;
         const y0 = g.v * alto;
-        const p = suavizar(limitar((avance * 1.3 - g.retraso) / 0.8));
-        const esOro = i < ORO;
-        const x = esOro ? x0 + (g.x - x0) * p + Math.sin(p * Math.PI) * g.curva : x0;
-        const y = esOro ? y0 + (g.y - y0) * p : y0 + p * 60;
+        const arco = reducido ? 0 : Math.sin(p * Math.PI) * g.curva;
+        const x = esOro ? x0 + (g.x - x0) * p + arco : x0;
+        const y = esOro ? y0 + (g.y - y0) * p : y0 + (reducido ? 0 : p * 50);
+        const r = esOro ? 1.2 + (radio - 1.2) * p : 1.2;
+        const diametro = r * 2 * escala;
 
         ctx!.globalAlpha = esOro ? 0.35 + 0.65 * p : 0.35 * (1 - p);
-        ctx!.fillStyle = esOro && p > 0.05 ? g.tono : "#8d8577";
-        ctx!.beginPath();
-        ctx!.arc(x, y, esOro ? 1.2 + (radio - 1.2) * p : 1.2, 0, Math.PI * 2);
-        ctx!.fill();
-      });
+        const sprite = esOro && p > 0.05 ? spritesOro[g.indiceTono] : spriteGris;
+        ctx!.drawImage(sprite, x - diametro / 2, y - diametro / 2, diametro, diametro);
+      }
       ctx!.globalAlpha = 1;
 
-      contador!.textContent = String(Math.round(limitar(avance / 0.88) * ORO));
+      const tContador = limitar(avance / 0.88);
+      const progresoContador = 1 - (1 - tContador) ** 2;
+      contador!.textContent = String(Math.round(progresoContador * ORO));
       seccion!.style.setProperty("--avance", avance.toFixed(3));
     }
 
-    function objetivo() {
-      if (quieto.matches) return 1;
-      const caja = seccion!.getBoundingClientRect();
-      // Termina antes del final para que el "18K" se quede un momento en pantalla
-      return limitar(-caja.top / ((caja.height - alto) * 0.82));
+    function cancelar() {
+      if (pedido) {
+        cancelAnimationFrame(pedido);
+        pedido = 0;
+      }
+      inicio = 0;
     }
 
-    function fotograma() {
+    function animar(ahora: number) {
       pedido = 0;
-      const meta = objetivo();
-      const resta = meta - avance;
-      avance = quieto.matches || Math.abs(resta) < 0.001 ? meta : avance + resta * 0.14;
+      if (!inicio) inicio = ahora;
+      const duracion = quieto.matches ? 1250 : 2000;
+      avance = limitar((ahora - inicio) / duracion);
       dibujar();
-      if (visible && avance !== meta) pedir();
-    }
-    function pedir() {
-      if (!pedido) pedido = requestAnimationFrame(fotograma);
+      if (avance < 1) {
+        pedido = requestAnimationFrame(animar);
+      } else {
+        inicio = 0;
+      }
     }
 
     function ajustar() {
@@ -161,17 +193,59 @@ const { t, lang } = Astro.props;
       lienzo!.height = alto * dpr;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       calcularDestinos();
-      avance = objetivo();
       dibujar();
     }
 
-    new ResizeObserver(ajustar).observe(lienzo);
-    new IntersectionObserver(([entrada]) => {
-      visible = entrada.isIntersecting;
-      if (visible) pedir();
-    }).observe(seccion);
-    window.addEventListener("scroll", () => visible && pedir(), { passive: true });
-    quieto.addEventListener("change", ajustar);
+    ajustar();
+    new ResizeObserver(() => {
+      if (Math.round(lienzo!.clientWidth) !== ancho || Math.round(lienzo!.clientHeight) !== alto) {
+        ajustar();
+      }
+    }).observe(lienzo);
+
+    new IntersectionObserver(
+      (entradas) => {
+        const entrada = entradas[entradas.length - 1];
+        if (!entrada) return;
+
+        if (entrada.isIntersecting) {
+          const enFoco =
+            entrada.intersectionRatio >= 0.45 ||
+            entrada.boundingClientRect.top <= window.innerHeight * 0.42;
+          if (!animado && enFoco) {
+            animado = true;
+            if (entrada.boundingClientRect.bottom < window.innerHeight * 0.55) {
+              // Al volver subiendo desde secciones inferiores, aparece ya completado
+              cancelar();
+              avance = 1;
+              dibujar();
+            } else {
+              inicio = 0;
+              if (!pedido) pedido = requestAnimationFrame(animar);
+            }
+          }
+          return;
+        }
+
+        if (entrada.boundingClientRect.top < 0) {
+          if (!animado) {
+            animado = true;
+            cancelar();
+            avance = 1;
+            dibujar();
+          }
+        } else if (entrada.boundingClientRect.top >= window.innerHeight && animado) {
+          // Si vuelve arriba del todo, queda listo para reproducirse otra vez al bajar
+          animado = false;
+          cancelar();
+          avance = 0;
+          dibujar();
+        }
+      },
+      { threshold: [0, 0.25, 0.45] },
+    ).observe(seccion);
+
+    quieto.addEventListener("change", dibujar);
     // La tipografía puede llegar después: se recalculan las letras
     document.fonts.load('500 100px "Jost Variable"', "18K").then(ajustar, () => {});
   }

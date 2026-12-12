@@ -1,0 +1,401 @@
+---
+export interface Props {
+  lang?: string;
+}
+
+const { lang = 'es' } = Astro.props;
+
+const textos = {
+  es: {
+    antetitulo: 'INVITACIÓN PRIVADA',
+    titulo: '10 % en tu primera pieza',
+    descripcion: 'Únete a nuestro círculo privado y recibe un código único de un solo uso para tu primer pedido.',
+    placeholder: 'Tu correo electrónico',
+    boton: 'Obtener mi código',
+    cargando: 'Generando código...',
+    rechazar: 'Continuar sin descuento',
+    exitoTitulo: 'Tu código personal',
+    exitoTexto: 'Es único para tu correo y válido para una sola compra en la pasarela de pago.',
+    copiar: 'Copiar código',
+    copiado: 'Copiado',
+    cerrar: 'Cerrar ventana',
+    privacidad: 'Sin spam. Válido para una única compra.',
+    etiquetaActiva: 'TU CÓDIGO:',
+    errorYaUsado: 'Este correo ya ha utilizado su código de bienvenida.',
+    errorEmail: 'Introduce un correo electrónico válido.',
+    errorGeneral: 'No se pudo generar el código ahora. Inténtalo de nuevo.',
+  },
+  en: {
+    antetitulo: 'PRIVATE INVITATION',
+    titulo: '10% off your first piece',
+    descripcion: 'Join our private circle and receive a unique single-use code for your first order.',
+    placeholder: 'Your email address',
+    boton: 'Unlock my code',
+    cargando: 'Generating code...',
+    rechazar: 'Continue without discount',
+    exitoTitulo: 'Your personal code',
+    exitoTexto: 'Unique to your email and valid for a single order at checkout.',
+    copiar: 'Copy code',
+    copiado: 'Copied',
+    cerrar: 'Close window',
+    privacidad: 'No spam. Valid for one single purchase.',
+    etiquetaActiva: 'YOUR CODE:',
+    errorYaUsado: 'This email address has already redeemed its welcome code.',
+    errorEmail: 'Please enter a valid email address.',
+    errorGeneral: 'Could not generate your code right now. Please try again.',
+  },
+  fr: {
+    antetitulo: 'INVITATION PRIVÉE',
+    titulo: '10 % sur votre première pièce',
+    descripcion: 'Rejoignez notre cercle privé et recevez un code unique à usage unique pour votre première commande.',
+    placeholder: 'Votre adresse e-mail',
+    boton: 'Obtenir mon code',
+    cargando: 'Génération en cours...',
+    rechazar: 'Continuer sans réduction',
+    exitoTitulo: 'Votre code personnel',
+    exitoTexto: 'Réservé à votre e-mail et valable pour une seule commande lors du paiement.',
+    copiar: 'Copier le code',
+    copiado: 'Copié',
+    cerrar: 'Fermer la fenêtre',
+    privacidad: 'Sans spam. Valable pour un seul achat.',
+    etiquetaActiva: 'VOTRE CODE :',
+    errorYaUsado: 'Cette adresse e-mail a déjà utilisé son code de bienvenue.',
+    errorEmail: 'Veuillez saisir une adresse e-mail valide.',
+    errorGeneral: 'Impossible de générer le code pour le moment. Réessayez.',
+  },
+  it: {
+    antetitulo: 'INVITO PRIVATO',
+    titulo: '10% sul tuo primo gioiello',
+    descripcion: 'Entra nel nostro circolo privato e ricevi un codice univoco monouso per il tuo primo ordine.',
+    placeholder: 'Il tuo indirizzo email',
+    boton: 'Ottieni il codice',
+    cargando: 'Generazione in corso...',
+    rechazar: 'Continua senza sconto',
+    exitoTitulo: 'Il tuo codice personale',
+    exitoTexto: 'Riservato alla tua email e valido per un solo ordine al pagamento.',
+    copiar: 'Copia codice',
+    copiado: 'Copiato',
+    cerrar: 'Chiudi finestra',
+    privacidad: 'Niente spam. Valido per un solo acquisto.',
+    etiquetaActiva: 'IL TUO CODICE:',
+    errorYaUsado: 'Questo indirizzo email ha già utilizzato il codice di benvenuto.',
+    errorEmail: 'Inserisci un indirizzo email valido.',
+    errorGeneral: 'Impossibile generare il codice ora. Riprova.',
+  },
+  nl: {
+    antetitulo: 'PRIVÉ-UITNODIGING',
+    titulo: '10% op je eerste sieraad',
+    descripcion: 'Word lid van onze privékring en ontvang een unieke eenmalige code voor je eerste bestelling.',
+    placeholder: 'Je e-mailadres',
+    boton: 'Ontvang mijn code',
+    cargando: 'Code aanmaken...',
+    rechazar: 'Doorgaan zonder korting',
+    exitoTitulo: 'Je persoonlijke code',
+    exitoTexto: 'Gekoppeld aan je e-mail en geldig voor één bestelling bij het afrekenen.',
+    copiar: 'Code kopiëren',
+    copiado: 'Gekopieerd',
+    cerrar: 'Venster sluiten',
+    privacidad: 'Geen spam. Geldig voor één enkele aankoop.',
+    etiquetaActiva: 'JOUW CODE:',
+    errorYaUsado: 'Dit e-mailadres heeft de welkomstcode al gebruikt.',
+    errorEmail: 'Voer een geldig e-mailadres in.',
+    errorGeneral: 'Kon nu geen code aanmaken. Probeer het opnieuw.',
+  },
+  pt: {
+    antetitulo: 'CONVITE PRIVADO',
+    titulo: '10% na sua primeira peça',
+    descripcion: 'Junte-se ao nosso círculo privado e receba um código único de utilização única para o seu primeiro pedido.',
+    placeholder: 'O seu e-mail',
+    boton: 'Obter o meu código',
+    cargando: 'A gerar código...',
+    rechazar: 'Continuar sem desconto',
+    exitoTitulo: 'O seu código pessoal',
+    exitoTexto: 'Exclusivo para o seu e-mail e válido para uma única compra no pagamento.',
+    copiar: 'Copiar código',
+    copiado: 'Copiado',
+    cerrar: 'Fechar janela',
+    privacidad: 'Sem spam. Válido para uma única compra.',
+    etiquetaActiva: 'O SEU CÓDIGO:',
+    errorYaUsado: 'Este e-mail já utilizou o seu código de boas-vindas.',
+    errorEmail: 'Introduza um e-mail válido.',
+    errorGeneral: 'Não foi possível gerar o código agora. Tente novamente.',
+  },
+};
+
+const claveIdioma = (lang in textos ? lang : 'es') as keyof typeof textos;
+const t = textos[claveIdioma];
+---
+---
+
+<!-- Modal principal -->
+<div
+  id="popup-descuento"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="popup-descuento-titulo"
+  hidden
+  class="fixed inset-0 z-50 flex items-center justify-center bg-noir/75 backdrop-blur-xs p-4 opacity-0 transition-opacity duration-500"
+>
+  <div
+    id="popup-descuento-caja"
+    class="relative w-full max-w-md bg-marfil text-noir border border-oro/40 p-8 sm:p-11 text-center shadow-2xl translate-y-3 transition-transform duration-500"
+  >
+    <div class="pointer-events-none absolute inset-2.5 border border-oro/25"></div>
+
+    <button
+      type="button"
+      data-cerrar-popup
+      aria-label={t.cerrar}
+      class="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center text-humo hover:text-noir transition-colors text-xl leading-none cursor-pointer"
+    >
+      ×
+    </button>
+
+    <!-- Estado 1: Formulario -->
+    <div id="popup-paso-form" class="relative z-10">
+      <p class="eyebrow text-oro-oscuro mb-3">{t.antetitulo}</p>
+      <h2 id="popup-descuento-titulo" class="font-serif font-light text-3xl sm:text-4xl leading-tight mb-4">
+        {t.titulo}
+      </h2>
+      <p class="text-sm text-humo leading-relaxed mb-7">
+        {t.descripcion}
+      </p>
+
+      <form id="popup-form-email" class="space-y-3">
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder={t.placeholder}
+          class="w-full bg-transparent border border-oro/50 focus:border-noir outline-none px-4 py-3.5 text-sm text-noir placeholder:text-humo/60 text-center transition-colors"
+        />
+        <button
+          type="submit"
+          id="popup-btn-enviar"
+          data-texto-normal={t.boton}
+          data-texto-cargando={t.cargando}
+          class="btn w-full justify-center cursor-pointer disabled:opacity-60"
+        >
+          {t.boton}
+        </button>
+      </form>
+
+      <p
+        id="popup-mensaje-error"
+        hidden
+        data-err-usado={t.errorYaUsado}
+        data-err-email={t.errorEmail}
+        data-err-general={t.errorGeneral}
+        class="text-xs text-red-800 mt-3 leading-relaxed"
+      ></p>
+
+      <p class="text-[11px] text-humo/75 mt-4">{t.privacidad}</p>
+
+      <button
+        type="button"
+        data-cerrar-popup
+        class="mt-5 text-[11px] tracking-[0.2em] uppercase text-humo hover:text-noir border-b border-transparent hover:border-oro-oscuro pb-0.5 transition-colors cursor-pointer"
+      >
+        {t.rechazar}
+      </button>
+    </div>
+
+    <!-- Estado 2: Código único generado -->
+    <div id="popup-paso-codigo" hidden class="relative z-10">
+      <p class="eyebrow text-oro-oscuro mb-3">{t.antetitulo}</p>
+      <h2 class="font-serif font-light text-3xl sm:text-4xl leading-tight mb-3">
+        {t.exitoTitulo}
+      </h2>
+      <p class="text-sm text-humo leading-relaxed mb-6">
+        {t.exitoTexto}
+      </p>
+
+      <div
+        id="popup-codigo-valor"
+        class="border border-oro bg-noir text-oro-claro py-4 px-5 mb-4 tracking-[0.24em] font-serif text-2xl select-all"
+      ></div>
+
+      <button
+        type="button"
+        id="popup-btn-copiar"
+        data-texto-copiar={t.copiar}
+        data-texto-copiado={t.copiado}
+        class="btn w-full justify-center cursor-pointer"
+      >
+        {t.copiar}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Pestaña discreta en la esquina si el usuario ya obtuvo su código y recarga la web -->
+<button
+  type="button"
+  id="popup-recordatorio"
+  hidden
+  data-texto-copiado={t.copiado}
+  class="fixed bottom-5 left-5 z-40 bg-noir/95 text-oro-claro border border-oro/45 px-4 py-2.5 text-[11px] tracking-[0.2em] uppercase shadow-lg hover:border-oro transition-colors cursor-pointer"
+>
+  <span class="text-marfil/70 mr-1.5">{t.etiquetaActiva}</span>
+  <strong id="popup-recordatorio-codigo" class="font-serif font-normal tracking-[0.22em] text-sm"></strong>
+</button>
+
+<script is:inline>
+  (function () {
+    var CLAVE_CODIGO = 'boutique_codigo_bienvenida_v1';
+    var CLAVE_SESION = 'boutique_popup_cerrado_sesion';
+
+    var modal = document.getElementById('popup-descuento');
+    var caja = document.getElementById('popup-descuento-caja');
+    var recordatorio = document.getElementById('popup-recordatorio');
+    var recordatorioCodigo = document.getElementById('popup-recordatorio-codigo');
+    if (!modal || !caja) return;
+
+    if (location.pathname.includes('/exito')) return;
+
+    function mostrarRecordatorio(codigo) {
+      if (!recordatorio || !recordatorioCodigo || !codigo) return;
+      recordatorioCodigo.textContent = codigo;
+      recordatorio.hidden = false;
+    }
+
+    // Si ya tiene código generado en este navegador, mostramos solo la etiqueta discreta
+    var codigoGuardado = null;
+    try {
+      codigoGuardado = localStorage.getItem(CLAVE_CODIGO);
+    } catch (_) {}
+
+    if (codigoGuardado) {
+      mostrarRecordatorio(codigoGuardado);
+      if (recordatorio) {
+        recordatorio.addEventListener('click', function () {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(codigoGuardado).catch(function () {});
+          }
+          var textoOriginal = recordatorioCodigo.textContent;
+          recordatorioCodigo.textContent = recordatorio.dataset.textoCopiado || 'Copiado';
+          setTimeout(function () {
+            recordatorioCodigo.textContent = textoOriginal;
+          }, 2000);
+        });
+      }
+      return;
+    }
+
+    // Si lo cerró en esta sesión sin pedir código, no lo volvemos a abrir hasta la próxima visita
+    try {
+      if (sessionStorage.getItem(CLAVE_SESION) === '1') return;
+    } catch (_) {}
+
+    function abrir() {
+      modal.hidden = false;
+      requestAnimationFrame(function () {
+        modal.classList.remove('opacity-0');
+        caja.classList.remove('translate-y-3');
+      });
+    }
+
+    function cerrar() {
+      modal.classList.add('opacity-0');
+      caja.classList.add('translate-y-3');
+      try {
+        sessionStorage.setItem(CLAVE_SESION, '1');
+      } catch (_) {}
+      setTimeout(function () {
+        modal.hidden = true;
+      }, 450);
+    }
+
+    var temporizador = setTimeout(abrir, 3500);
+
+    modal.querySelectorAll('[data-cerrar-popup]').forEach(function (btn) {
+      btn.addEventListener('click', cerrar);
+    });
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) cerrar();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) cerrar();
+    });
+
+    var form = document.getElementById('popup-form-email');
+    var btnEnviar = document.getElementById('popup-btn-enviar');
+    var msgError = document.getElementById('popup-mensaje-error');
+    var pasoForm = document.getElementById('popup-paso-form');
+    var pasoCodigo = document.getElementById('popup-paso-codigo');
+    var codigoValor = document.getElementById('popup-codigo-valor');
+    var btnCopiar = document.getElementById('popup-btn-copiar');
+
+    if (form && btnEnviar && pasoForm && pasoCodigo && codigoValor) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (msgError) msgError.hidden = true;
+
+        var email = new FormData(form).get('email');
+        btnEnviar.disabled = true;
+        btnEnviar.textContent = btnEnviar.dataset.textoCargando || '...';
+
+        try {
+          var res = await fetch('/api/suscripcion', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email }),
+          });
+          var data = await res.json().catch(function () { return {}; });
+
+          if (!res.ok || !data.code) {
+            if (msgError) {
+              if (data.error === 'ya_usado') {
+                msgError.textContent = msgError.dataset.errUsado;
+              } else if (data.error === 'email_invalido') {
+                msgError.textContent = msgError.dataset.errEmail;
+              } else {
+                msgError.textContent = msgError.dataset.errGeneral;
+              }
+              msgError.hidden = false;
+            }
+            btnEnviar.disabled = false;
+            btnEnviar.textContent = btnEnviar.dataset.textoNormal;
+            return;
+          }
+
+          try {
+            localStorage.setItem(CLAVE_CODIGO, data.code);
+          } catch (_) {}
+
+          codigoValor.textContent = data.code;
+          pasoForm.hidden = true;
+          pasoCodigo.hidden = false;
+          mostrarRecordatorio(data.code);
+        } catch (_) {
+          if (msgError) {
+            msgError.textContent = msgError.dataset.errGeneral;
+            msgError.hidden = false;
+          }
+          btnEnviar.disabled = false;
+          btnEnviar.textContent = btnEnviar.dataset.textoNormal;
+        }
+      });
+    }
+
+    if (btnCopiar && codigoValor) {
+      btnCopiar.addEventListener('click', function () {
+        var codigo = codigoValor.textContent || '';
+        if (navigator.clipboard && codigo) {
+          navigator.clipboard.writeText(codigo).catch(function () {});
+        }
+        btnCopiar.textContent = btnCopiar.dataset.textoCopiado || 'Copiado';
+        setTimeout(function () {
+          btnCopiar.textContent = btnCopiar.dataset.textoCopiar || 'Copiar código';
+        }, 2500);
+      });
+    }
+
+    window.addEventListener('beforeunload', function () {
+      clearTimeout(temporizador);
+    });
+  })();
+</script>

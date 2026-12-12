@@ -9,13 +9,21 @@ export const PAISES_ENVIO = ['ES'];
 // Marca que se guarda en cada sesión de pago para reconocer las de esta tienda
 export const TIENDA = 'la-boutique-18k';
 
+function leerVariable(nombre, respaldo) {
+  const valor = getSecret(nombre) || respaldo || '';
+  return typeof valor === 'string' ? valor.trim() : '';
+}
+
 /** Origen de la tienda según SITE_URL, o null si falta o no es válido. */
 export function origenDeLaTienda() {
-  const valor = getSecret('SITE_URL') || (import.meta.env.DEV ? 'http://localhost:4321' : '');
+  const valor =
+    leerVariable('SITE_URL', import.meta.env.SITE_URL) ||
+    (import.meta.env.DEV ? 'http://localhost:4321' : '');
 
   try {
     const url = new URL(valor);
-    const protocoloValido = url.protocol === 'https:' || (import.meta.env.DEV && url.protocol === 'http:');
+    const protocoloValido =
+      url.protocol === 'https:' || (import.meta.env.DEV && url.protocol === 'http:');
     // Solo el dominio: sin usuario, ruta, parámetros ni ancla
     const soloOrigen = url.href === `${url.origin}/`;
     return protocoloValido && soloOrigen ? url.origin : null;
@@ -26,48 +34,32 @@ export function origenDeLaTienda() {
 
 /** Producción de Vercel. Si falta VERCEL_ENV en una build, se trata como producción. */
 export function esProduccion() {
-  const entorno = getSecret('VERCEL_ENV');
+  const entorno = leerVariable('VERCEL_ENV', import.meta.env.VERCEL_ENV);
   if (entorno === 'production') return true;
   return !import.meta.env.DEV && entorno !== 'preview' && entorno !== 'development';
 }
 
 /** Cliente de Stripe. En producción solo admite claves reales y fuera de ella, solo de prueba; si no, null. */
 export function crearStripe() {
-  const clave = getSecret('STRIPE_SECRET_KEY');
+  const clave = leerVariable('STRIPE_SECRET_KEY', import.meta.env.STRIPE_SECRET_KEY);
   const claveValida = esProduccion() ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
   if (!clave || !claveValida.test(clave)) return null;
   return new Stripe(clave, { timeout: 8000, maxNetworkRetries: 1 });
 }
 
-/** Céntimos de un precio del catálogo, o null si no es un número positivo de 2 decimales como máximo. */
+/** Precio en céntimos (entero positivo) o null si el catálogo trae un valor no válido. */
 export function precioEnCentimos(precio) {
-  // Se comprueba cómo se escribe el número para evitar errores de coma flotante
-  if (typeof precio !== 'number' || !(precio > 0) || !/^\d+(\.\d{1,2})?$/.test(String(precio))) return null;
-  return Math.round(precio * 100);
+  const numero = Number(precio);
+  if (!Number.isFinite(numero) || numero <= 0) return null;
+  return Math.round(numero * 100);
 }
 
-/** Del error solo se registran datos que no revelan configuración ni clientes. */
+/** Registra solo tipo y código de un error de Stripe, sin volcar datos de la petición ni claves. */
 export function registrarErrorStripe(error) {
-  console.error('Error de Stripe', {
-    type: error?.type,
-    code: error?.code,
-    requestId: error?.requestId,
-  });
-}
-
-/** true solo si la sesión es de esta tienda y está pagada (en producción, con dinero real). */
-export async function pagoConfirmado(sessionId) {
-  if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sessionId ?? '')) return false;
-
-  try {
-    const stripe = crearStripe();
-    if (!stripe) return false;
-
-    const sesion = await stripe.checkout.sessions.retrieve(sessionId);
-    if (esProduccion() && sesion.livemode !== true) return false;
-    return sesion.metadata?.tienda === TIENDA && sesion.payment_status === 'paid';
-  } catch (error) {
-    registrarErrorStripe(error);
-    return false;
-  }
+  const resumen = {
+    tipo: error?.type ?? 'desconocido',
+    codigo: error?.code ?? 'sin_codigo',
+    estado: error?.statusCode ?? 0,
+  };
+  console.error('Error de Stripe', resumen);
 }

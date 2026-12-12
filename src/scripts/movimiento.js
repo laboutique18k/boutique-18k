@@ -29,6 +29,7 @@ function pintar() {
 
   for (const bloque of manifiestos) {
     const caja = bloque.getBoundingClientRect();
+    if (caja.top > alto || caja.bottom < 0) continue;
     const avance = limitar((alto * 0.85 - caja.top) / (caja.height + alto * 0.35));
     const palabras = bloque.querySelectorAll("span");
     palabras.forEach((palabra, i) => {

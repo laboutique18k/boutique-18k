@@ -19,7 +19,7 @@ const nombre = t(`producto.${id}`, Astro.props.nombre);
 ---
 
 <article data-reveal style={`--delay:${delay}ms`} class="group flex flex-col h-full">
-  <div class="relative w-full aspect-[4/5] overflow-hidden mb-6">
+  <div class="relative w-full aspect-[4/5] overflow-hidden mb-5 bg-noir [&>div]:w-full [&>div]:h-full [&>picture]:w-full [&>picture]:h-full [&_img]:w-full [&_img]:h-full [&_img]:object-cover [&_img]:object-center">
     <JoyaVisual nombre={nombre} categoria={categoria} imagen={imagen} />
     <!-- Etiqueta que sube con suavidad al pasar el ratón -->
     <span class="eyebrow absolute bottom-0 inset-x-0 bg-noir/95 text-oro-claro text-center py-3 opacity-0 translate-y-full group-hover:opacity-100 group-hover:translate-y-0 transition-[translate,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]">
@@ -28,8 +28,7 @@ const nombre = t(`producto.${id}`, Astro.props.nombre);
   </div>
 
   <div class="flex flex-col items-center text-center">
-    <span class="eyebrow text-oro-oscuro mb-2">{t(`categoria.${categoria}`, categoria)}</span>
-    <h3 class="font-serif text-lg sm:text-2xl leading-tight mb-1 line-clamp-3 sm:line-clamp-2">{nombre}</h3>
+    <h3 class="font-serif font-medium text-noir text-xl sm:text-2xl tracking-[0.02em] leading-snug mb-1.5 line-clamp-3 sm:line-clamp-2">{nombre}</h3>
     <span class="text-sm tracking-[0.15em] text-humo">{formatearPrecio(precio, lang)}</span>
   </div>
 </article>

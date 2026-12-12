@@ -18,16 +18,17 @@ const manifiesto = t("manifiesto");
 
 const colecciones = [
   {
-    href: `/${lang}/catalogo?tipo=cadenas`,
-    titulo: t("categoria.Cadenas"),
-    texto: t("portada.cadenas"),
-    foco: "object-[25%_45%]",
-  },
-  {
     href: `/${lang}/catalogo?tipo=pulseras`,
     titulo: t("categoria.Pulseras"),
     texto: t("portada.pulseras"),
     foco: "object-[75%_60%]",
+    proximamente: false,
+  },
+  {
+    titulo: t("categoria.Cadenas"),
+    texto: t("portada.cadenas"),
+    foco: "object-[25%_45%]",
+    proximamente: true,
   },
 ];
 
@@ -56,7 +57,7 @@ const garantias = [
       <div class="absolute inset-0 bg-linear-to-r from-noir/95 via-noir/60 to-noir/0"></div>
       <div class="absolute inset-0 bg-linear-to-t from-noir/80 via-transparent to-noir/50"></div>
 
-      <div class="relative h-full max-w-7xl mx-auto px-6 sm:px-10 flex flex-col justify-end sm:justify-center pb-28 sm:pb-0 sm:pt-20">
+      <div class="relative h-full max-w-7xl mx-auto px-6 sm:px-10 flex flex-col justify-end sm:justify-center pb-14 sm:pb-0 sm:pt-20">
         <p lang={lang} class="aparecer eyebrow text-oro-claro mb-6" style="--delay:200ms">
           {t("hero.subtitulo")}
         </p>
@@ -73,25 +74,24 @@ const garantias = [
           <a href={`/${lang}/catalogo`} lang={lang} class="btn">{t("hero.boton")}</a>
         </div>
       </div>
-
-      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3" aria-hidden="true">
-        <span class="text-[9px] tracking-[0.4em] uppercase text-marfil/60">{t("hero.desliza")}</span>
-        <span class="relative block w-px h-10 overflow-hidden bg-marfil/15">
-          <span class="absolute inset-0 bg-oro-claro animate-[linea-scroll_2s_ease-in-out_infinite]"></span>
-        </span>
-      </div>
     </section>
 
     <!-- 2. Mil granos que se convierten en 18K -->
     <MilPartes t={t} lang={lang} />
 
-    <!-- 3. Manifiesto que se ilumina palabra a palabra -->
-    <section class="py-32 sm:py-48 px-6">
-      <div class="max-w-4xl mx-auto flex flex-col items-center text-center">
+   <!-- 3. Manifiesto que se ilumina palabra a palabra -->
+   <section class="py-28 sm:py-40 px-6">
+      <div data-reveal class="max-w-3xl mx-auto flex flex-col items-center text-center">
         <span class="filete mb-10"></span>
-        <p lang={lang} data-palabras class="font-serif font-light text-3xl sm:text-5xl leading-snug">
-          {manifiesto.split(" ").map((palabra) => (<><span class="transition-opacity duration-500">{palabra}</span>{" "}</>))}
+        <p lang={lang} class="font-serif font-light text-3xl sm:text-5xl leading-snug text-balance">
+          {manifiesto}
         </p>
+        <a
+          href={`/${lang}/cuidado-oro`}
+          class="eyebrow text-oro-oscuro hover:text-noir transition-colors mt-8 pb-1 border-b border-oro"
+        >
+          {t("cuidado")} →
+        </a>
         <span class="filete mt-10"></span>
       </div>
     </section>
@@ -105,30 +105,53 @@ const garantias = [
 
       <div class="grid md:grid-cols-2 gap-6 md:gap-8">
         {
-          colecciones.map((c, i) => (
-            <a
-              href={c.href}
-              data-reveal
-              style={`--delay:${i * 150}ms`}
-              class="group relative block aspect-[3/4] overflow-clip bg-noir"
-            >
-              <div class="fondo-coleccion absolute -inset-y-16 inset-x-0">
-                <img
-                  src="/images/portada-1600.webp"
-                  alt=""
-                  loading="lazy"
-                  class:list={["w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110", c.foco]}
+          colecciones.map((c, i) => {
+            const Tarjeta = c.proximamente ? "div" : "a";
+            return (
+              <Tarjeta
+                href={c.proximamente ? undefined : c.href}
+                data-reveal
+                style={`--delay:${i * 150}ms`}
+                class:list={[
+                  "relative block aspect-[3/4] overflow-clip bg-noir",
+                  !c.proximamente && "group",
+                ]}
+              >
+                <div class="fondo-coleccion absolute -inset-y-16 inset-x-0">
+                  <img
+                    src="/images/portada-1600.webp"
+                    alt=""
+                    loading="lazy"
+                    class:list={[
+                      "w-full h-full mx-auto object-cover object-center",
+                      c.foco,
+                      c.proximamente
+                        ? "opacity-55"
+                        : "transition-transform duration-[1400ms] ease-out group-hover:scale-110",
+                    ]}
+                  />
+                </div>
+                <div class="absolute inset-0 bg-linear-to-t from-noir/90 via-noir/20 to-transparent" />
+                <div
+                  class:list={[
+                    "absolute inset-4 border",
+                    c.proximamente
+                      ? "border-oro/20"
+                      : "border-oro/30 group-hover:border-oro transition-colors duration-700",
+                  ]}
                 />
-              </div>
-              <div class="absolute inset-0 bg-linear-to-t from-noir/90 via-noir/20 to-transparent" />
-              <div class="absolute inset-4 border border-oro/30 group-hover:border-oro transition-colors duration-700" />
-              <div class="absolute bottom-0 inset-x-0 p-10 text-marfil text-center">
-                <h3 class="font-serif font-light text-4xl mb-2">{c.titulo}</h3>
-                <p class="text-sm text-marfil/70 mb-5">{c.texto}</p>
-                <span class="eyebrow text-oro-claro">{t("portada.descubrir")} →</span>
-              </div>
-            </a>
-          ))
+                <div class="absolute bottom-0 inset-x-0 p-10 text-marfil text-center">
+                  <h3 class="font-serif font-light text-4xl mb-2">{c.titulo}</h3>
+                  <p class="text-sm text-marfil/70 mb-5">{c.texto}</p>
+                  {c.proximamente ? (
+                    <span class="eyebrow text-oro-claro/75">{t("proximamente")}</span>
+                  ) : (
+                    <span class="eyebrow text-oro-claro">{t("portada.descubrir")} →</span>
+                  )}
+                </div>
+              </Tarjeta>
+            );
+          })
         }
       </div>
     </section>
@@ -165,7 +188,7 @@ const garantias = [
   }
   @keyframes bajar-portada {
     to {
-      transform: translateY(18svh);
+      transform: translateY(11svh) scale(1.24);
     }
   }
   @keyframes mover-coleccion {
