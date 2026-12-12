@@ -79,7 +79,10 @@ export async function POST({ request }) {
     const codigoUnico = `GOLD-${randomBytes(3).toString('hex').toUpperCase()}`;
 
     const promo = await stripe.promotionCodes.create({
-      coupon: cuponId,
+      promotion: {
+        type: 'coupon',
+        coupon: cuponId,
+      },
       code: codigoUnico,
       max_redemptions: 1,
       restrictions: {
