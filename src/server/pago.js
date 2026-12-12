@@ -63,3 +63,28 @@ export function registrarErrorStripe(error) {
   };
   console.error('Error de Stripe', resumen);
 }
+
+/** Comprueba en Stripe que la sesión exista, pertenezca a esta tienda y esté pagada. */
+export async function pagoConfirmado(sessionId) {
+  if (typeof sessionId !== 'string' || !sessionId.startsWith('cs_')) return null;
+
+  try {
+    const stripe = crearStripe();
+    if (!stripe) return null;
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const esDeEstaTienda = session?.metadata?.tienda === TIENDA;
+    const estaPagada = session?.payment_status === 'paid';
+
+    if (!esDeEstaTienda || !estaPagada) return null;
+
+    return {
+      id: session.id,
+      email: session.customer_details?.email ?? null,
+      total: session.amount_total ?? null,
+    };
+  } catch (error) {
+    registrarErrorStripe(error);
+    return null;
+  }
+}
