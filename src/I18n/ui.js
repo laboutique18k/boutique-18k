@@ -48,7 +48,7 @@ const textos = {
   'catalogo.todo': ["Todo", "Tout", "Tutto", "All", "Alles", "Tudo"],
   'categoria.Cadenas': ["Cadenas", "Chaînes", "Catene", "Chains", "Kettingen", "Correntes"],
   'categoria.Pulseras': ["Pulseras", "Bracelets", "Bracciali", "Bracelets", "Armbanden", "Pulseiras"],
-  'producto.cadena-oro-malla-18k': ["Cadena de oro 18K 45 cm", "Chaîne en or 18 carats 45 cm", "Catena in oro 18K 45 cm", "18ct gold chain 45 cm", "18K gouden ketting 45 cm", "Corrente em ouro 18K 45 cm"],
+  'producto.cadena-oro-malla-18k': ["Cadena de oro 18K 45 cm", "Chaîne en or 18 carats 45 cm", "Catena in oro 18K 45 cm", "18ct gold chain 45 cm", "18K gouden ketting 45 cm", "Corrente em ouro 18K 45 cm"],
   'producto.pulsera-de-bolas': ["Pulsera de oro 18K con bolitas", "Bracelet en or 18 carats avec petites boules", "Bracciale in oro 18K con palline", "18ct gold bracelet with small beads", "18K gouden armband met bolletjes", "Pulseira em ouro 18K com bolinhas"],
   'producto.pulsera-cordon-oro': ["Pulsera de oro 18K cordón de soga", "Bracelet corde en or 18 carats", "Bracciale a corda in oro 18K", "18ct gold rope bracelet", "18K gouden koordarmband", "Pulseira de corda em ouro 18K"],
   'joya.detalle': ["Ver detalle", "Voir le détail", "Vedi dettagli", "View details", "Bekijk details", "Ver detalhes"],
@@ -60,12 +60,13 @@ const textos = {
   'ficha.stripe': ["Página de Stripe", "Page de Stripe", "Pagina di Stripe", "Stripe's page", "Pagina van Stripe", "Página da Stripe"],
   'ficha.comprar': ["Comprar ahora", "Acheter maintenant", "Acquista ora", "Buy now", "Nu kopen", "Comprar agora"],
   'ficha.abriendo': ["Abriendo la página de pago…", "Ouverture de la page de paiement…", "Apertura della pagina di pagamento…", "Opening the payment page…", "De betaalpagina wordt geopend…", "A abrir a página de pagamento…"],
-  'ficha.error': ["Error: inténtalo de nuevo", "Erreur : veuillez réessayer", "Errore: riprova", "Error: please try again", "Fout: probeer het opnieuw", "Erro: tente novamente"],
+  'ficha.error': ["Error: inténtalo de nuevo", "Erreur : veuillez réessayer", "Errore: riprova", "Error: please try again", "Fout: probeer het opnieuw", "Erro: tente novamente"],
+  'ficha.proximamente': ["Próximamente", "Prochainement", "Prossimamente", "Coming soon", "Binnenkort", "Em breve"],
 
   // Contacto
   'contacto': ["Contacto", "Contact", "Contatti", "Contact", "Contact", "Contacto"],
   'contacto.antetitulo': ["Asesoramiento", "Conseils", "Consulenza", "Advice", "Advies", "Aconselhamento"],
-  'contacto.texto': ["¿Tienes dudas sobre los quilates, el peso o la longitud de alguna de nuestras cadenas o pulseras? Estamos aquí para asesorarte.", "Vous avez une question sur les carats, le poids ou la longueur de l'un de nos bijoux ? Nous sommes là pour vous conseiller.", "Hai domande sui carati, sul peso o sulla lunghezza di una delle nostre catene o di uno dei nostri bracciali? Siamo qui per aiutarti.", "Do you have questions about the carats, weight or length of any of our chains or bracelets? We are here to help.", "Heb je vragen over het karaat, het gewicht of de lengte van een van onze kettingen of armbanden? We adviseren je graag.", "Tem dúvidas sobre os quilates, o peso ou o comprimento de alguma das nossas correntes ou pulseiras? Estamos aqui para ajudar."],
+  'contacto.texto': ["¿Tienes dudas sobre los quilates, el peso o la longitud de alguna de nuestras cadenas o pulseras? Estamos aquí para asesorarte.", "Vous avez une question sur les carats, le poids ou la longueur de l'un de nos bijoux ? Nous sommes là pour vous conseiller.", "Hai domande sui carati, sul peso o sulla lunghezza di una delle nostre catene o di uno dei nostri bracciali? Siamo qui per aiutarti.", "Do you have questions about the carats, weight or length of any of our chains or bracelets? We are here to help.", "Heb je vragen over het karaat, het gewicht of de lengte van een van onze kettingen of armbanden? We adviseren je graag.", "Tem dúvidas sobre os quilates, o peso ou o comprimento de alguma das nossas correntes ou pulseiras? Estamos aqui para ajudar."],
   'contacto.email': ["Email", "E-mail", "E-mail", "Email", "E-mail", "E-mail"],
   'contacto.sede': ["Sede central", "Siège", "Sede centrale", "Head office", "Hoofdkantoor", "Sede"],
   'contacto.pais': ["España", "Espagne", "Spagna", "Spain", "Spanje", "Espanha"],
@@ -109,7 +110,7 @@ const textos = {
   'exito.no.2': ["confirmar", "non confirmé", "non confermato", "not confirmed", "niet bevestigd", "não confirmado"],
   'exito.ok.texto': ["Hemos recibido tu pago. Te enviaremos la confirmación de tu pedido por correo electrónico.", "Nous avons bien reçu votre paiement. Nous vous enverrons la confirmation de votre commande par e-mail.", "Abbiamo ricevuto il tuo pagamento. Ti invieremo la conferma dell'ordine via e-mail.", "We have received your payment. We will send your order confirmation by email.", "We hebben je betaling ontvangen. We sturen je de bevestiging van je bestelling per e-mail.", "Recebemos o seu pagamento. Enviaremos a confirmação da sua encomenda por e-mail."],
   'exito.no.texto': ["Desde esta página no podemos confirmar ningún pago ni pedido. Si crees que has pagado, consúltanos antes de volver a intentarlo.", "Cette page ne nous permet de confirmer aucun paiement ni aucune commande. Si vous pensez avoir payé, contactez-nous avant de réessayer.", "Da questa pagina non possiamo confermare alcun pagamento o ordine. Se pensi di aver pagato, contattaci prima di riprovare.", "We cannot confirm any payment or order from this page. If you think you have paid, please contact us before trying again.", "Via deze pagina kunnen we geen betaling of bestelling bevestigen. Denk je dat je hebt betaald? Neem dan contact met ons op voordat je het opnieuw probeert.", "Não podemos confirmar nenhum pagamento ou encomenda a partir desta página. Se acha que pagou, contacte-nos antes de tentar novamente."],
-  'exito.duda': ["¿Alguna duda? Escríbenos a", "Une question ? Écrivez-nous à", "Hai domande? Scrivici a", "Any questions? Write to us at", "Vragen? Mail ons via", "Tem dúvidas? Escreva-nos para"],
+  'exito.duda': ["¿Alguna duda? Escríbenos a", "Une question ? Écrivez-nous à", "Hai domande? Scrivici a", "Any questions? Write to us at", "Vragen? Mail ons via", "Tem dúvidas? Escreva-nos para"],
   'exito.volver': ["Volver a la tienda", "Retour à la boutique", "Torna al negozio", "Back to the shop", "Terug naar de winkel", "Voltar à loja"],
 };
 
