@@ -7,7 +7,8 @@ import { useTranslations } from "../I18n/ui";
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const enlaces = [
-  { href: `/${lang}/catalogo`, texto: t("coleccion") },
+  { href: `/${lang}/catalogo?tipo=pulseras`, texto: t("categoria.Pulseras"), tipo: "pulseras" },
+  { href: `/${lang}/catalogo`, texto: t("coleccion"), tipo: "" },
 ];
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
 const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
@@ -24,12 +25,13 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
       La Boutique
     </a>
 
-    <ul class="sm:ml-auto flex items-center text-[10px] sm:text-[11px] tracking-[0.18em] min-[360px]:tracking-[0.3em] uppercase">
+    <ul class="sm:ml-auto flex items-center gap-1 sm:gap-2 text-[10px] sm:text-[11px] tracking-[0.18em] min-[360px]:tracking-[0.3em] uppercase">
       {
-        enlaces.map(({ href, texto }) => (
+        enlaces.map(({ href, texto, tipo }) => (
           <li>
             <a
               href={href}
+              data-nav-tipo={tipo}
               aria-current={ruta === href ? "page" : undefined}
               class="enlace relative block px-2 min-[360px]:px-3 sm:px-4 py-2 active:text-oro transition-colors"
             >
@@ -43,6 +45,32 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
     {/* En /exito no hay selector: recargaría la página sin el identificador del pago */}
     {ruta !== "/exito" && <SelectorIdioma lang={lang} />}
   </nav>
+
+  <script is:inline>
+    (function () {
+      function marcarActivo() {
+        var path = location.pathname.replace(/\/$/, "") || "/";
+        var tipo = new URLSearchParams(location.search).get("tipo") || "";
+        var esCatalogo = /^\/(es|fr|it|en|nl|pt)\/catalogo$/.test(path);
+
+        document.querySelectorAll("[data-cabecera] [data-nav-tipo]").forEach(function (a) {
+          var coincide = esCatalogo
+            ? a.dataset.navTipo === tipo
+            : path === a.getAttribute("href");
+          if (coincide) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+      }
+
+      marcarActivo();
+      window.addEventListener("popstate", marcarActivo);
+      document.addEventListener("click", function (e) {
+        if (e.target && e.target.closest("[data-filtro]")) {
+          setTimeout(marcarActivo, 0);
+        }
+      });
+    })();
+  </script>
 </header>
 
 <style>
@@ -69,13 +97,19 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
   .enlace::after {
     content: "";
     position: absolute;
-    left: 1rem;
-    right: 1rem;
+    left: 0.5rem;
+    right: 0.5rem;
     bottom: 0.15rem;
     height: 1px;
     background: var(--color-oro);
     transform: scaleX(0);
     transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  @media (min-width: 640px) {
+    .enlace::after {
+      left: 1rem;
+      right: 1rem;
+    }
   }
   .enlace:hover::after,
   .enlace[aria-current="page"]::after {

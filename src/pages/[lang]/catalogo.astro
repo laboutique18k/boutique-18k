@@ -12,68 +12,85 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 const t = useTranslations(lang);
 
-// Filtros de la colección. El código es el de la dirección (?tipo=pulseras) y sale de la
-// categoría de productos.json en minúsculas. Para añadir otro, basta con sumarlo a la lista.
 const codigo = (categoria) => categoria.toLowerCase();
 const categoriasDisponibles = [...new Set(productos.map((p) => p.categoria))];
 const filtros = [
-  { tipo: '', texto: t('catalogo.todo') },
-  ...(categoriasDisponibles.length > 1
-    ? categoriasDisponibles.map((categoria) => ({ tipo: codigo(categoria), texto: t(`categoria.${categoria}`, categoria) }))
-    : []),
+  { tipo: '', texto: t('coleccion') },
+  ...categoriasDisponibles.map((categoria) => ({
+    tipo: codigo(categoria),
+    texto: t(`categoria.${categoria}`, categoria),
+  })),
 ];
 ---
 
 <MainLayout titulo={t('coleccion')}>
-  <main>
+  <main data-encabezado-catalogo>
     <Encabezado antetitulo={t('coleccion')} titulo={t('catalogo.titulo')} texto={t('catalogo.texto')} />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-10 py-14 sm:py-20">
-     <nav aria-label={t('catalogo.filtrar')} class="flex justify-center gap-3 sm:gap-8 mb-12 sm:mb-16">
+    <div class="w-full px-2 sm:px-5 py-10 sm:py-14">
+      <nav aria-label={t('catalogo.filtrar')} class="flex justify-center gap-4 sm:gap-8 mb-8 sm:mb-12">
         {filtros.map(({ tipo, texto }) => (
           <a
-            href={tipo ? `?tipo=${tipo}` : `/${lang}/catalogo`}
+            href={tipo ? `/${lang}/catalogo?tipo=${tipo}` : `/${lang}/catalogo`}
             data-filtro={tipo}
             aria-current={tipo === '' ? 'true' : undefined}
-            class="filtro px-3 sm:px-4 py-3 text-xs sm:text-sm md:text-[15px] tracking-[0.22em] uppercase text-humo"
+            class="filtro px-2 sm:px-3 py-2 text-xs sm:text-sm tracking-[0.22em] uppercase text-humo"
           >
             <span>{texto}</span>
           </a>
         ))}
       </nav>
 
-      <div class="flex flex-wrap justify-center gap-x-3 gap-y-10 sm:gap-x-8 sm:gap-y-16">
+      <!-- Centrado automático manteniendo el tamaño grande de 4 columnas -->
+      <div class="flex flex-wrap justify-center gap-x-1.5 sm:gap-x-2.5 gap-y-10 sm:gap-y-14">
         {productos.map((joya, i) => (
           <a
             href={`/${lang}/joyas/${joya.id}`}
             data-tipo={codigo(joya.categoria)}
-            class="flex flex-col h-full w-[calc(50%-0.375rem)] sm:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]"
+            data-coleccion={joya.coleccion === false ? 'false' : 'true'}
+            class="flex [&[hidden]]:hidden flex-col h-full w-[calc(50%-0.1875rem)] sm:w-[calc(50%-0.3125rem)] lg:w-[calc(25%-0.46875rem)]"
           >
-            <ProductCard {...joya} delay={(i % 3) * 120} />
+            <ProductCard {...joya} delay={(i % 4) * 90} />
           </a>
         ))}
       </div>
 
-      {/* Va justo después de las piezas para aplicar el filtro antes de que se vean */}
-      <script is:inline>
+      <script is:inline define:vars={{ textoColeccion: t('coleccion') }}>
         (function () {
           var filtros = document.querySelectorAll('[data-filtro]');
           var piezas = document.querySelectorAll('[data-tipo]');
+          var main = document.querySelector('[data-encabezado-catalogo]');
+          // Localiza el antetítulo superior dentro de Encabezado (el elemento previo al h1)
+          var h1 = main ? main.querySelector('h1') : null;
+          var antetitulo = h1 ? h1.previousElementSibling : null;
 
           function filtrar() {
             var pedido = new URLSearchParams(location.search).get('tipo') || '';
-            // Un filtro que no existe muestra todas las piezas
-            var tipo = Array.from(filtros).some(function (f) { return f.dataset.filtro === pedido; }) ? pedido : '';
-            piezas.forEach(function (p) { p.hidden = tipo !== '' && p.dataset.tipo !== tipo; });
+            var filtroActivo = Array.from(filtros).find(function (f) { return f.dataset.filtro === pedido; });
+            var tipo = filtroActivo ? pedido : '';
+
+            piezas.forEach(function (p) {
+              if (tipo === '') {
+                p.hidden = p.dataset.coleccion === 'false';
+              } else {
+                p.hidden = p.dataset.tipo !== tipo;
+              }
+            });
+
             filtros.forEach(function (f) {
               if (f.dataset.filtro === tipo) f.setAttribute('aria-current', 'true');
               else f.removeAttribute('aria-current');
             });
+
+            if (antetitulo) {
+              antetitulo.textContent = tipo === ''
+                ? textoColeccion
+                : filtroActivo.textContent.trim();
+            }
           }
 
           filtros.forEach(function (f) {
             f.addEventListener('click', function (e) {
-              // Ctrl, Mayús... siguen abriendo el enlace en otra pestaña o ventana
               if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
               e.preventDefault();
               history.replaceState(null, '', f.href);
@@ -103,7 +120,6 @@ const filtros = [
   .filtro[aria-current="true"] span {
     border-color: var(--color-oro-oscuro);
   }
-  /* Sin JavaScript los filtros no funcionan: se ven todas las piezas */
   :global(html:not(.js)) nav:has(> .filtro) {
     display: none;
   }

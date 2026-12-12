@@ -42,8 +42,8 @@ const textos = {
   'info.pago.texto': ["El pago se realizará en la página de Stripe", "Le paiement s'effectuera sur la page de Stripe", "Il pagamento si effettuerà sulla pagina di Stripe", "Payment will be made on Stripe's page", "De betaling zal via de pagina van Stripe verlopen", "O pagamento será efetuado na página da Stripe"],
 
   // Colección y fichas. Las categorías y los nombres nuevos sin traducir salen como en productos.json
-  'catalogo.titulo': ["Cadenas y Pulseras", "Chaînes et bracelets", "Catene e bracciali", "Chains and bracelets", "Kettingen en armbanden", "Correntes e pulseiras"],
-  'catalogo.texto': ["Cadenas y pulseras de oro de 18 quilates", "Chaînes et bracelets en or 18 carats", "Catene e bracciali in oro 18 carati", "Chains and bracelets in 18-carat gold", "Kettingen en armbanden van 18-karaats goud", "Correntes e pulseiras em ouro de 18 quilates"],
+  'catalogo.titulo': ["Pulseras", "Bracelets", "Bracciali", "Bracelets", "Armbanden", "Pulseiras"],
+  'catalogo.texto': ["Pulseras de oro de 18k", "Bracelets en or 18k", "Bracciali in oro 18k", "18k gold bracelets", "18k gouden armbanden", "Pulseiras em ouro 18k"],
   'catalogo.filtrar': ["Filtrar la colección", "Filtrer la collection", "Filtra la collezione", "Filter the collection", "Collectie filteren", "Filtrar a coleção"],
   'catalogo.todo': ["Todo", "Tout", "Tutto", "All", "Alles", "Tudo"],
   'categoria.Cadenas': ["Cadenas", "Chaînes", "Catene", "Chains", "Kettingen", "Correntes"],

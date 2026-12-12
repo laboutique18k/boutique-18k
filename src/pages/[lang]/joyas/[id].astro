@@ -5,7 +5,6 @@ import productos from '../../../data/productos.json';
 import { VENTAS_ABIERTAS } from '../../../data/tienda.js';
 import { formatearPrecio, useTranslations } from '../../../I18n/ui';
 
-// Combinamos los 6 idiomas con cada producto
 export function getStaticPaths() {
   return ['es', 'fr', 'it', 'en', 'nl', 'pt'].flatMap((lang) =>
     productos.map((joya) => ({ params: { lang, id: joya.id }, props: { joya } })),
@@ -16,18 +15,41 @@ const { joya } = Astro.props;
 const { lang } = Astro.params;
 const t = useTranslations(lang);
 const nombre = t(`producto.${joya.id}`, joya.nombre);
+
+const galeria = Array.isArray(joya.imagenes) && joya.imagenes.length > 0
+  ? joya.imagenes
+  : [joya.imagen];
 ---
 
 <MainLayout titulo={nombre}>
-  <main class="max-w-7xl mx-auto px-6 sm:px-10 py-10 md:py-20 grid md:grid-cols-2 gap-10 md:gap-20 items-start">
+  <main class="max-w-7xl mx-auto px-4 sm:px-10 py-8 md:py-16 grid md:grid-cols-12 gap-8 md:gap-14 items-start">
 
-    <div class="aparecer md:sticky md:top-36 aspect-[4/5] overflow-hidden">
-      <JoyaVisual nombre={nombre} categoria={joya.categoria} imagen={joya.imagen} />
+    <!-- Columna izquierda: galería fija sin efecto zoom -->
+    <div class="aparecer md:col-span-7 grid grid-cols-2 gap-2 sm:gap-3">
+      {galeria.map((foto, index) => (
+        <div
+          class={`aspect-[4/5] overflow-hidden bg-noir/5 ${
+            index === 0 ? 'col-span-2' : 'col-span-2 sm:col-span-1'
+          }`}
+        >
+          {index === 0 ? (
+            <JoyaVisual nombre={nombre} categoria={joya.categoria} imagen={foto} />
+          ) : (
+            <img
+              src={foto}
+              alt={`${nombre} - detalle ${index + 1}`}
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          )}
+        </div>
+      ))}
     </div>
 
-    <div class="flex flex-col min-w-0 md:py-12">
+    <!-- Columna derecha: información fija mientras haces scroll -->
+    <div class="flex flex-col min-w-0 md:col-span-5 md:sticky md:top-32 md:py-4">
       <span class="aparecer eyebrow text-oro-oscuro mb-5" style="--delay:150ms">{t(`categoria.${joya.categoria}`, joya.categoria)}</span>
-      <h1 class="font-serif font-light text-[clamp(2.5rem,11vw,3rem)] lg:text-6xl leading-tight mb-5 wrap-anywhere">
+      <h1 class="font-serif font-light text-[clamp(2.5rem,11vw,3rem)] lg:text-5xl leading-tight mb-5 wrap-anywhere">
         <span class="linea"><span style="--delay:220ms">{nombre}</span></span>
       </h1>
       <p class="aparecer font-serif text-3xl text-oro-oscuro mb-8" style="--delay:400ms">{formatearPrecio(joya.precio, lang)}</p>
@@ -80,7 +102,6 @@ const nombre = t(`producto.${joya.id}`, joya.nombre);
                 }
               });
 
-              // Al volver desde Stripe con "Atrás", el navegador puede restaurar la página bloqueada
               window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                   btnComprar.innerText = textoInicial;

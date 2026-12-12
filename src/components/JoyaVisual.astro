@@ -3,7 +3,7 @@
 // se muestra una composición con eslabones dibujados.
 import { useTranslations } from "../I18n/ui";
 
-const { nombre, categoria, imagen } = Astro.props;
+const { nombre, categoria, imagen, zoom = false } = Astro.props;
 const t = useTranslations(Astro.params.lang);
 const esPulsera = categoria === "Pulseras";
 
@@ -28,7 +28,15 @@ const idGradiente = `oro-${nombre.replace(/\W+/g, "-")}`;
 
 {
   imagen ? (
-    <img src={imagen} alt={nombre} loading="lazy" class="w-full h-full object-cover" />
+    <img
+      src={imagen}
+      alt={nombre}
+      loading="lazy"
+      class:list={[
+        "w-full h-full object-cover",
+        zoom && "transition-transform duration-700 ease-out group-hover:scale-110",
+      ]}
+    />
   ) : (
     <div
       role="img"
