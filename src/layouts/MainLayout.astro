@@ -5,15 +5,17 @@ import Footer from "../components/Footer.astro";
 import { useTranslations } from "../I18n/ui";
 import PopupDescuento from "../components/PopupDescuento.astro";
 import CartDrawer from "../components/CartDrawer.astro";
-// El idioma sale de la dirección. /exito no lo lleva y lo indica con "idioma"
-const lang = Astro.props.idioma ?? Astro.params.lang ?? "es";
 
+const lang = Astro.props.idioma ?? Astro.params.lang ?? "es";
 const t = useTranslations(lang);
 const {
   titulo,
   descripcion = t("meta.descripcion"),
-  inmersiva = false, // true: el contenido empieza bajo la cabecera transparente
+  inmersiva = false,
 } = Astro.props;
+
+const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+const esCatalogo = /^\/(es|fr|it|en|nl|pt)\/catalogo$/.test(ruta);
 ---
 
 <!doctype html>
@@ -33,14 +35,16 @@ const {
   <body class="bg-marfil text-noir font-sans font-light antialiased flex flex-col min-h-screen overflow-x-clip">
     <Header lang={lang} />
 
-    <!-- El contenido principal crecerá para empujar el footer abajo -->
-    <div class:list={["grow", !inmersiva && "pt-[92px] sm:pt-[73px]"]}>
+    <div
+      class:list={[
+        "grow",
+        !inmersiva && (esCatalogo ? "pt-[124px] sm:pt-[105px]" : "pt-[92px] sm:pt-[73px]"),
+      ]}
+    >
       <slot />
     </div>
 
     <Footer lang={lang} />
-
-    <PopupDescuento lang={lang} />
 
     <script>
       import "../scripts/movimiento.js";

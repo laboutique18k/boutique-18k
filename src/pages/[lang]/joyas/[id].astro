@@ -103,10 +103,26 @@ const galeria =
       )}
 
       <ul class="mt-12 border-y border-oro/30 divide-y divide-oro/30 text-sm">
-        <li class="py-4 flex justify-between gap-4"><span>{t("ficha.material")}</span><span class="text-humo text-right">{t("ficha.oro")}</span></li>
-        <li class="py-4 flex justify-between gap-4"><span>{t("info.envios")}</span><span class="text-humo text-right">{t("ficha.envio_gratis")}</span></li>
-        <li class="py-4 flex justify-between gap-4"><a href={`/${lang}/envios`} class="underline decoration-oro underline-offset-4">{t("envios")}</a><span class="text-humo text-right">{t("ficha.desistir")}</span></li>
-        <li class="py-4 flex justify-between gap-4"><span>{t("pago")}</span><span class="text-humo text-right">{t("ficha.stripe")}</span></li>
+        <li class="py-4 flex justify-between gap-4">
+          <span>{t("ficha.material")}</span>
+          <span class="text-humo text-right">{t("ficha.oro")}</span>
+        </li>
+        <li class="py-4 flex justify-between gap-4">
+          <span>{t("info.envios")}</span>
+          <span class="text-humo text-right">
+            {((lang === "es" || lang === "pt") && Number(joya.precio) >= 100)
+              ? (lang === "es" ? "Gratuito · Entrega en 24/48h" : "Grátis · Entrega em 24/48h")
+              : t("ficha.envio_gratis")}
+          </span>
+        </li>
+        <li class="py-4 flex justify-between gap-4">
+          <a href={`/${lang}/envios`} class="underline decoration-oro underline-offset-4">{t("envios")}</a>
+          <span class="text-humo text-right">{t("ficha.desistir")}</span>
+        </li>
+        <li class="py-4 flex justify-between gap-4">
+          <span>{t("pago")}</span>
+          <span class="text-humo text-right">{t("ficha.stripe")}</span>
+        </li>
       </ul>
     </div>
   </main>

@@ -60,11 +60,25 @@ const textos = {
   'producto.pulsera-cordon-oro': ["Pulsera de oro 18K cordón de soga", "Bracelet corde en or 18 carats", "Bracciale a corda in oro 18K", "18ct gold rope bracelet", "18K gouden koordarmband", "Pulseira de corda em ouro 18K"],
   'joya.detalle': ["Ver detalle", "Voir le détail", "Vedi dettagli", "View details", "Bekijk details", "Ver detalhes"],
   'joya.sinfoto': ["Fotografía próximamente", "Photo à venir", "Foto in arrivo", "Photo coming soon", "Foto volgt binnenkort", "Fotografia em breve"],
-  'ficha.descripcion': ["Pieza de oro de 18 quilates (750 milésimas)", "Bijou en or 18 carats (750 millièmes)", "Gioiello in oro 18 carati (750 millesimi)", "18-carat gold piece (750 parts per thousand)", "Sieraad van 18-karaats goud (750/1000)", "Joia em ouro de 18 quilates (750 milésimas)"],
+  'ficha.descripcion': ["Pieza de oro 18K", "Bijou en or 18K", "Gioiello in oro 18K", "18K gold piece", "18K gouden sieraad", "Joia em ouro 18K"],
   'ficha.material': ["Material", "Matière", "Materiale", "Material", "Materiaal", "Material"],
-  'ficha.oro': ["Oro de 18 quilates", "Or 18 carats", "Oro 18 carati", "18-carat gold", "18-karaats goud", "Ouro de 18 quilates"],
-  'ficha.desistir': ["14 días para desistir", "14 jours pour vous rétracter", "14 giorni per recedere", "14 days to withdraw", "14 dagen om te herroepen", "14 dias para a livre resolução"],
-  'ficha.stripe': ["Página de Stripe", "Page de Stripe", "Pagina di Stripe", "Stripe's page", "Pagina van Stripe", "Página da Stripe"],
+  'ficha.oro': ["Oro 18K", "Or 18K", "Oro 18K", "18K gold", "18K goud", "Ouro 18K"],
+  'ficha.desistir': [
+    "14 días para cambios o devoluciones",
+    "14 jours pour échanger ou retourner",
+    "14 giorni per cambi o resi",
+    "14 days for exchanges or returns",
+    "14 dagen voor ruilen of retourneren",
+    "14 dias para trocas ou devoluções"
+  ],
+  'ficha.stripe': [
+    "Pago 100 % seguro · Tarjeta y Apple Pay",
+    "Paiement 100 % sécurisé · Carte et Apple Pay",
+    "Pagamento 100% sicuro · Carta e Apple Pay",
+    "100% secure payment · Card & Apple Pay",
+    "100% veilig betalen · Kaart & Apple Pay",
+    "Pagamento 100% seguro · Cartão e Apple Pay"
+  ],
   'ficha.comprar': ["Comprar ahora", "Acheter maintenant", "Acquista ora", "Buy now", "Nu kopen", "Comprar agora"],
   'ficha.abriendo': ["Abriendo la página de pago…", "Ouverture de la page de paiement…", "Apertura della pagina di pagamento…", "Opening the payment page…", "De betaalpagina wordt geopend…", "A abrir a página de pagamento…"],
   'ficha.error': ["Error: inténtalo de nuevo", "Erreur : veuillez réessayer", "Errore: riprova", "Error: please try again", "Fout: probeer het opnieuw", "Erro: tente novamente"],
@@ -92,7 +106,14 @@ const textos = {
   'cesta.redirigiendo': ["REDIRIGIENDO A PAGO...", "REDIRECTION VERS LE PAIEMENT...", "REINDIRIZZAMENTO AL PAGAMENTO...", "REDIRECTING TO PAYMENT...", "DOORVERWIJZEN NAAR BETALING...", "A REDIRECIONAR PARA O PAGAMENTO..."],
   'cesta.max_unidad': ["Máx. {max} ud. por pedido", "Max. {max} u. par commande", "Max. {max} pz. per ordine", "Max. {max} per order", "Max. {max} st. per bestelling", "Máx. {max} un. por encomenda"],
   'cesta.eliminar': ["Eliminar", "Supprimer", "Rimuovi", "Remove", "Verwijderen", "Remover"],
-  'ficha.envio_gratis': ["Gratis desde 100 € (ES/PT) · 250 € (UE)", "Offerte dès 100 € (ES/PT) · 250 € (UE)", "Gratuita da 100 € (ES/PT) · 250 € (UE)", "Free over €100 (ES/PT) · €250 (EU)", "Gratis vanaf € 100 (ES/PT) · € 250 (EU)", "Grátis desde 100 € (ES/PT) · 250 € (UE)"],
+ 'ficha.envio_gratis': [
+    "Envío asegurado con seguimiento",
+    "Livraison assurée avec suivi",
+    "Spedizione assicurata tracciabile",
+    "Insured tracked shipping",
+    "Verzekerde verzending met tracking",
+    "Envio seguro com seguimento"
+  ],
   
   // Contacto
   'contacto': ["Contacto", "Contact", "Contatti", "Contact", "Contact", "Contacto"],

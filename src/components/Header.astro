@@ -2,10 +2,9 @@
 import SelectorIdioma from "./SelectorIdioma.astro";
 import { useTranslations } from "../I18n/ui";
 
-// Cabecera: transparente arriba del todo y sólida al hacer scroll
-// Los enlaces mantienen el idioma en el que está navegando el cliente
-const { lang } = Astro.props;
+const lang = Astro.props.lang ?? Astro.params.lang ?? "es";
 const t = useTranslations(lang);
+
 const enlaces = [
   {
     href: `/${lang}/catalogo?tipo=pulseras`,
@@ -14,8 +13,21 @@ const enlaces = [
   },
   { href: `/${lang}/catalogo`, texto: t("coleccion"), tipo: "" },
 ];
+
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
 const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
+const esCatalogo = /^\/(es|fr|it|en|nl|pt)\/catalogo$/.test(ruta);
+
+const avisoEnvio = {
+  es: "Envío certificado gratuito en España y Portugal desde 100 €",
+  en: "Free insured shipping in Spain & Portugal on orders over €100",
+  fr: "Livraison suivie offerte en Espagne et au Portugal dès 100 €",
+  it: "Spedizione assicurata gratuita in Spagna e Portogallo da 100 €",
+  nl: "Gratis verzekerde verzending in Spanje en Portugal vanaf € 100",
+  pt: "Envio certificado gratuito em Espanha e Portugal desde 100 €",
+};
+
+const claveIdioma = (lang in avisoEnvio ? lang : "es") as keyof typeof avisoEnvio;
 ---
 
 <header
@@ -25,6 +37,18 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
     !sobrePortada && "fija",
   ]}
 >
+  {esCatalogo && (
+    <div
+      role="region"
+      aria-label={t("info.envios")}
+      class="h-8 bg-noir border-b border-oro/20 px-4 flex items-center justify-center select-none"
+    >
+      <p class="text-center text-[10px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.22em] uppercase text-oro-claro/90 truncate">
+        {avisoEnvio[claveIdioma]}
+      </p>
+    </div>
+  )}
+
   <nav class="barra relative flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-4 sm:px-10 py-3 sm:py-5 border-b">
     <a
       href={`/${lang}/`}
@@ -58,7 +82,6 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
       </li>
     </ul>
 
-    {/* En /exito no hay selector: recargaría la página sin el identificador del pago */}
     {ruta !== "/exito" && <SelectorIdioma lang={lang} />}
   </nav>
 
@@ -92,7 +115,6 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
 </header>
 
 <style>
-  /* Sin JavaScript no se vuelve sólida al bajar: lo es desde el principio */
   :global(html:not(.js)) .cabecera .barra {
     background: rgb(13 11 8 / 0.92);
   }

@@ -9,34 +9,307 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params;
 const t = useTranslations(lang);
+
+const contenido = {
+  es: {
+    enviosTitulo: 'Envíos y plazos de entrega',
+    enviosParrafos: [
+      'En La Boutique 18K operamos exclusivamente online y enviamos todos los pedidos a domicilio mediante mensajería urgente certificada y asegurada. Las direcciones de entrega y facturación pueden ser distintas.',
+      'Cada joya de oro 18K viaja en nuestro estuche dentro de un embalaje exterior discreto sin referencias al contenido. Una vez que tu pedido salga de nuestras instalaciones, recibirás un correo electrónico de confirmación con tu número de seguimiento.',
+    ],
+    subtituloPlazos: 'Plazos y tarifas por destino',
+    colDestino: 'Destino',
+    colPlazo: 'Plazo estimado',
+    colCoste: 'Tarifa de envío',
+    filas: [
+      {
+        destino: 'España peninsular y Baleares',
+        plazo: '24-48 horas laborables',
+        coste: 'Gratis desde 100 € (3,50 € pedidos inferiores)',
+      },
+      {
+        destino: 'Portugal (peninsular)',
+        plazo: '24-48 horas laborables',
+        coste: 'Gratis desde 100 € (3,50 € pedidos inferiores)',
+      },
+      {
+        destino: 'Canarias, Ceuta y Melilla',
+        plazo: '3-5 días laborables',
+        coste: 'Gratis desde 100 € (3,50 € pedidos inferiores)',
+      },
+      {
+        destino: 'Unión Europea (Alemania, Austria, Bélgica, Dinamarca, Francia, Grecia, Irlanda, Italia, Luxemburgo, Países Bajos, Polonia y Suecia)',
+        plazo: '3-5 días laborables',
+        coste: 'Gratis desde 250 € (7,95 € pedidos inferiores)',
+      },
+    ],
+    notaPlazos:
+      'Los plazos se calculan en días laborables (de lunes a viernes) desde la confirmación del envío. Para envíos a otros destinos internacionales, consúltanos antes de realizar tu pedido en laboutique18k@gmail.com.',
+    devolucionesTitulo: 'Cambios y devoluciones',
+    devolucionesParrafos: [
+      'Dispones de 14 días naturales desde la recepción del pedido para solicitar un cambio o una devolución (derecho de desistimiento). Para tramitarlo, escríbenos a laboutique18k@gmail.com indicando tu número de pedido y te facilitaremos las instrucciones de envío.',
+      'La pieza debe devolverse sin signos de uso, en su estado original, con el precinto de seguridad intacto y dentro de su estuche y embalaje original.',
+      'Al tratarse de una compra exclusivamente online, los gastos de envío de la devolución corren a cargo del cliente (recomendamos envío certificado con seguimiento), salvo en caso de defecto o error en el pedido. Una vez recibida y verificada la joya, reembolsaremos el importe en el mismo método de pago en un plazo de 3 a 5 días laborables.',
+    ],
+  },
+  en: {
+    enviosTitulo: 'Shipping & delivery times',
+    enviosParrafos: [
+      'At La Boutique 18K we operate exclusively online and ship all orders to your door via insured express courier. Shipping and billing addresses may be different.',
+      'Every 18K gold piece travels in our presentation case inside discreet outer packaging with no reference to its contents. Once dispatched, you will receive a confirmation email with your tracking number.',
+    ],
+    subtituloPlazos: 'Delivery times & rates by destination',
+    colDestino: 'Destination',
+    colPlazo: 'Estimated delivery',
+    colCoste: 'Shipping rate',
+    filas: [
+      {
+        destino: 'Mainland Spain & Balearic Islands',
+        plazo: '24-48 working hours',
+        coste: 'Free over €100 (€3.50 under €100)',
+      },
+      {
+        destino: 'Mainland Portugal',
+        plazo: '24-48 working hours',
+        coste: 'Free over €100 (€3.50 under €100)',
+      },
+      {
+        destino: 'Canary Islands, Ceuta & Melilla',
+        plazo: '3-5 working days',
+        coste: 'Free over €100 (€3.50 under €100)',
+      },
+      {
+        destino: 'European Union (Austria, Belgium, Denmark, France, Germany, Greece, Ireland, Italy, Luxembourg, Netherlands, Poland & Sweden)',
+        plazo: '3-5 working days',
+        coste: 'Free over €250 (€7.95 under €250)',
+      },
+    ],
+    notaPlazos:
+      'Delivery times are calculated in working days (Monday to Friday) from dispatch. For other international destinations, please contact us at laboutique18k@gmail.com before placing your order.',
+    devolucionesTitulo: 'Exchanges & returns',
+    devolucionesParrafos: [
+      'You have 14 calendar days from receipt of your order to request an exchange or return. To start the process, email us at laboutique18k@gmail.com with your order number and we will send you return instructions.',
+      'The piece must be returned unworn, in its original condition, with the security seal intact and inside its original case and packaging.',
+      'Return shipping costs are covered by the customer (insured tracked shipping is recommended), unless the item is faulty or incorrect. Once received and inspected, your refund will be issued to the original payment method within 3 to 5 working days.',
+    ],
+  },
+  fr: {
+    enviosTitulo: 'Livraison et délais',
+    enviosParrafos: [
+      'La Boutique 18K est une maison exclusivement en ligne : toutes les commandes sont livrées à domicile par transporteur express assuré. Les adresses de livraison et de facturation peuvent être différentes.',
+      'Chaque bijou en or 18K voyage dans son écrin, placé dans un emballage extérieur discret sans mention du contenu. Dès l’expédition, vous recevrez un e-mail de confirmation avec votre numéro de suivi.',
+    ],
+    subtituloPlazos: 'Délais et tarifs selon la destination',
+    colDestino: 'Destination',
+    colPlazo: 'Délai estimé',
+    colCoste: 'Frais de livraison',
+    filas: [
+      {
+        destino: 'Espagne péninsulaire et Baléares',
+        plazo: '24-48 heures ouvrées',
+        coste: 'Offerte dès 100 € (3,50 € en dessous)',
+      },
+      {
+        destino: 'Portugal continental',
+        plazo: '24-48 heures ouvrées',
+        coste: 'Offerte dès 100 € (3,50 € en dessous)',
+      },
+      {
+        destino: 'Îles Canaries, Ceuta et Melilla',
+        plazo: '3-5 jours ouvrés',
+        coste: 'Offerte dès 100 € (3,50 € en dessous)',
+      },
+      {
+        destino: 'Union européenne (Allemagne, Autriche, Belgique, Danemark, France, Grèce, Irlande, Italie, Luxembourg, Pays-Bas, Pologne et Suède)',
+        plazo: '3-5 jours ouvrés',
+        coste: 'Offerte dès 250 € (7,95 € en dessous)',
+      },
+    ],
+    notaPlazos:
+      'Les délais s’entendent en jours ouvrés (du lundi au vendredi) à compter de l’expédition. Pour toute autre destination internationale, contactez-nous avant de commander à laboutique18k@gmail.com.',
+    devolucionesTitulo: 'Échanges et retours',
+    devolucionesParrafos: [
+      'Vous disposez de 14 jours calendaires après réception pour demander un échange ou un retour. Écrivez-nous à laboutique18k@gmail.com en indiquant votre numéro de commande afin de recevoir les instructions de retour.',
+      'Le bijou doit être retourné sans trace d’utilisation, dans son état d’origine, avec son sceau de sécurité intact et dans son écrin d’origine.',
+      'Les frais de retour sont à la charge du client (envoi suivi et assuré recommandé), sauf erreur ou défaut avéré. Dès réception et contrôle de la pièce, le remboursement est effectué sur le moyen de paiement initial sous 3 à 5 jours ouvrés.',
+    ],
+  },
+  it: {
+    enviosTitulo: 'Spedizioni e tempi di consegna',
+    enviosParrafos: [
+      'La Boutique 18K opera esclusivamente online e spedisce tutti gli ordini a domicilio tramite corriere espresso assicurato. Gli indirizzi di spedizione e di fatturazione possono essere diversi.',
+      'Ogni gioiello in oro 18K viaggia nel nostro astuccio, all’interno di un imballaggio esterno discreto privo di riferimenti al contenuto. Alla spedizione riceverai un’e-mail di conferma con il numero di tracciamento.',
+    ],
+    subtituloPlazos: 'Tempi e tariffe per destinazione',
+    colDestino: 'Destinazione',
+    colPlazo: 'Consegna stimata',
+    colCoste: 'Costo di spedizione',
+    filas: [
+      {
+        destino: 'Spagna peninsulare e Baleari',
+        plazo: '24-48 ore lavorative',
+        coste: 'Gratuita da 100 € (3,50 € sotto i 100 €)',
+      },
+      {
+        destino: 'Portogallo continentale',
+        plazo: '24-48 ore lavorative',
+        coste: 'Gratuita da 100 € (3,50 € sotto i 100 €)',
+      },
+      {
+        destino: 'Isole Canarie, Ceuta e Melilla',
+        plazo: '3-5 giorni lavorativi',
+        coste: 'Gratuita da 100 € (3,50 € sotto i 100 €)',
+      },
+      {
+        destino: 'Unione Europea (Austria, Belgio, Danimarca, Francia, Germania, Grecia, Irlanda, Italia, Lussemburgo, Paesi Bassi, Polonia e Svezia)',
+        plazo: '3-5 giorni lavorativi',
+        coste: 'Gratuita da 250 € (7,95 € sotto i 250 €)',
+      },
+    ],
+    notaPlazos:
+      'I tempi si intendono in giorni lavorativi (dal lunedì al venerdì) dalla partenza del pacco. Per altre destinazioni internazionali, scrivici prima di ordinare a laboutique18k@gmail.com.',
+    devolucionesTitulo: 'Cambi e resi',
+    devolucionesParrafos: [
+      'Hai 14 giorni di calendario dalla ricezione dell’ordine per richiedere un cambio o un reso. Scrivici a laboutique18k@gmail.com indicando il numero d’ordine per ricevere le istruzioni di invio.',
+      'Il gioiello deve essere restituito mai indossato, nelle condizioni originali, con il sigillo di sicurezza intatto e nel suo astuccio originale.',
+      'Le spese di spedizione per il reso sono a carico del cliente (si consiglia spedizione tracciata e assicurata), salvo articolo difettoso o errato. Una volta ricevuto e verificato il gioiello, il rimborso verrà effettuato sullo stesso metodo di pagamento entro 3-5 giorni lavorativi.',
+    ],
+  },
+  nl: {
+    enviosTitulo: 'Verzending en levertijden',
+    enviosParrafos: [
+      'La Boutique 18K werkt uitsluitend online en bezorgt alle bestellingen verzekerd per spoedkoerier aan huis. Het bezorg- en factuuradres mogen verschillend zijn.',
+      'Elk sieraad van 18K goud reist in ons etui, verpakt in een discrete buitenverpakking zonder verwijzing naar de inhoud. Zodra je bestelling is verzonden, ontvang je een bevestigingsmail met je track & trace-code.',
+    ],
+    subtituloPlazos: 'Levertijden en tarieven per bestemming',
+    colDestino: 'Bestemming',
+    colPlazo: 'Geschatte levertijd',
+    colCoste: 'Verzendkosten',
+    filas: [
+      {
+        destino: 'Spaans vasteland en Balearen',
+        plazo: '24-48 uur op werkdagen',
+        coste: 'Gratis vanaf € 100 (€ 3,50 onder € 100)',
+      },
+      {
+        destino: 'Vasteland van Portugal',
+        plazo: '24-48 uur op werkdagen',
+        coste: 'Gratis vanaf € 100 (€ 3,50 onder € 100)',
+      },
+      {
+        destino: 'Canarische Eilanden, Ceuta en Melilla',
+        plazo: '3-5 werkdagen',
+        coste: 'Gratis vanaf € 100 (€ 3,50 onder € 100)',
+      },
+      {
+        destino: 'Europese Unie (België, Denemarken, Duitsland, Frankrijk, Griekenland, Ierland, Italië, Luxemburg, Nederland, Oostenrijk, Polen en Zweden)',
+        plazo: '3-5 werkdagen',
+        coste: 'Gratis vanaf € 250 (€ 7,95 onder € 250)',
+      },
+    ],
+    notaPlazos:
+      'Levertijden gelden op werkdagen (maandag t/m vrijdag) vanaf verzending. Neem voor andere internationale bestemmingen vooraf contact op via laboutique18k@gmail.com.',
+    devolucionesTitulo: 'Ruilen en retourneren',
+    devolucionesParrafos: [
+      'Je hebt 14 kalenderdagen na ontvangst van je bestelling om een ruiling of retour aan te vragen. Mail ons op laboutique18k@gmail.com onder vermelding van je bestelnummer voor de retourinstructies.',
+      'Het sieraad dient ongedragen, in oorspronkelijke staat, met intact veiligheidszegel en in het originele etui te worden teruggestuurd.',
+      'De retourkosten zijn voor rekening van de klant (verzekerde verzending met tracking wordt aanbevolen), tenzij het artikel defect of verkeerd geleverd is. Na ontvangst en controle storten wij het bedrag binnen 3 tot 5 werkdagen terug via dezelfde betaalmethode.',
+    ],
+  },
+  pt: {
+    enviosTitulo: 'Envios e prazos de entrega',
+    enviosParrafos: [
+      'A La Boutique 18K funciona exclusivamente online e envia todas as encomendas ao domicílio por transportadora expresso certificada e com seguro. As moradas de entrega e de faturação podem ser diferentes.',
+      'Cada joia em ouro 18K viaja no nosso estojo, dentro de uma embalagem exterior discreta sem referência ao conteúdo. Assim que a encomenda for expedida, receberá um e-mail de confirmação com o número de seguimento.',
+    ],
+    subtituloPlazos: 'Prazos e tarifas por destino',
+    colDestino: 'Destino',
+    colPlazo: 'Prazo estimado',
+    colCoste: 'Tarifa de envio',
+    filas: [
+      {
+        destino: 'Espanha peninsular e Baleares',
+        plazo: '24-48 horas úteis',
+        coste: 'Grátis desde 100 € (3,50 € encomendas inferiores)',
+      },
+      {
+        destino: 'Portugal continental',
+        plazo: '24-48 horas úteis',
+        coste: 'Grátis desde 100 € (3,50 € encomendas inferiores)',
+      },
+      {
+        destino: 'Canárias, Ceuta e Melilla',
+        plazo: '3-5 dias úteis',
+        coste: 'Grátis desde 100 € (3,50 € encomendas inferiores)',
+      },
+      {
+        destino: 'União Europeia (Alemanha, Áustria, Bélgica, Dinamarca, França, Grécia, Irlanda, Itália, Luxemburgo, Países Baixos, Polónia e Suécia)',
+        plazo: '3-5 dias úteis',
+        coste: 'Grátis desde 250 € (7,95 € encomendas inferiores)',
+      },
+    ],
+    notaPlazos:
+      'Os prazos são contados em dias úteis (segunda a sexta-feira) a partir da expedição. Para outros destinos internacionais, contacte-nos antes de encomendar através de laboutique18k@gmail.com.',
+    devolucionesTitulo: 'Trocas e devoluções',
+    devolucionesParrafos: [
+      'Dispõe de 14 dias de calendário após a receção da encomenda para solicitar uma troca ou devolução. Para iniciar o processo, escreva-nos para laboutique18k@gmail.com indicando o número da encomenda para receber as instruções de envio.',
+      'A peça deve ser devolvida sem sinais de uso, no seu estado original, com o selo de segurança intacto e dentro do estojo e embalagem originais.',
+      'Os portes de devolução ficam a cargo do cliente (recomenda-se envio registado e com seguro), salvo defeito ou erro no envio. Após receção e verificação da joia, o reembolso será efetuado pelo mesmo método de pagamento no prazo de 3 a 5 dias úteis.',
+    ],
+  },
+};
+
+const clave = (lang in contenido ? lang : 'es') as keyof typeof contenido;
+const c = contenido[clave];
 ---
 
 <MainLayout titulo={t('envios')}>
   <main>
     <Encabezado antetitulo={t('pie.atencion')} titulo={t('envios')} />
 
-    <div class="max-w-3xl mx-auto px-6 py-20 sm:py-28 space-y-20 text-humo leading-relaxed">
+    <div class="max-w-4xl mx-auto px-6 py-20 sm:py-28 space-y-20 text-humo leading-relaxed">
+      <!-- Bloque 1: Envíos y tabla de destinos -->
       <section data-reveal>
-        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{t('envios.seguros')}</h2>
+        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{c.enviosTitulo}</h2>
         <div class="space-y-4">
-          <p>{t('envios.intro')}</p>
-          <p>{t('envios.embalaje')}</p>
-        </div>
-        <dl class="mt-10 border-y border-oro/30 divide-y divide-oro/30">
-          {['peninsula', 'internacional'].map((zona) => (
-            <div class="py-5 sm:flex sm:justify-between sm:gap-10">
-              <dt class="text-noir">{t(`envios.${zona}`)}</dt>
-              <dd class="sm:text-right">{t(`envios.${zona}.plazo`)}</dd>
-            </div>
+          {c.enviosParrafos.map((parrafo) => (
+            <p>{parrafo}</p>
           ))}
-        </dl>
+        </div>
+
+        <h3 class="eyebrow text-oro-oscuro mt-12 mb-5">{c.subtituloPlazos}</h3>
+
+        <div class="overflow-x-auto border border-oro/30 bg-white/60">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-oro/30 bg-arena/60 text-[11px] tracking-[0.2em] uppercase text-noir">
+                <th class="py-4 px-5 font-medium">{c.colDestino}</th>
+                <th class="py-4 px-5 font-medium whitespace-nowrap">{c.colPlazo}</th>
+                <th class="py-4 px-5 font-medium">{c.colCoste}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-oro/25">
+              {c.filas.map((fila) => (
+                <tr>
+                  <td class="py-4 px-5 text-noir">{fila.destino}</td>
+                  <td class="py-4 px-5 whitespace-nowrap font-medium text-noir">{fila.plazo}</td>
+                  <td class="py-4 px-5">{fila.coste}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-xs text-humo/85 mt-4 leading-relaxed">{c.notaPlazos}</p>
       </section>
 
-      <section data-reveal>
-        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{t('envios.politica')}</h2>
+      <!-- Bloque 2: Cambios y devoluciones -->
+      <section data-reveal class="pt-4 border-t border-oro/25">
+        <h2 class="font-serif text-3xl sm:text-4xl text-noir mb-6">{c.devolucionesTitulo}</h2>
         <div class="space-y-4">
-          <p>{t('envios.plazo')}</p>
-          <p>{t('envios.estado')}</p>
+          {c.devolucionesParrafos.map((parrafo) => (
+            <p>{parrafo}</p>
+          ))}
         </div>
       </section>
     </div>
