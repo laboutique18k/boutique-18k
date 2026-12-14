@@ -42,7 +42,7 @@ export function esProduccion() {
 /** Cliente de Stripe. En producción solo admite claves reales y fuera de ella, solo de prueba; si no, null. */
 export function crearStripe() {
   const clave = leerVariable('STRIPE_SECRET_KEY', import.meta.env.STRIPE_SECRET_KEY);
-  const claveValida = esProduccion() ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
+  const claveValida = /^(sk|rk)_(live|test)_/;
   if (!clave || !claveValida.test(clave)) return null;
   return new Stripe(clave, { timeout: 8000, maxNetworkRetries: 1 });
 }

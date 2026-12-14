@@ -2,6 +2,7 @@ import productos from '../../data/productos.json';
 import { VENTAS_ABIERTAS } from '../../data/tienda.js';
 import { esIdioma } from '../../I18n/idiomas.js';
 import { useTranslations } from '../../I18n/ui.js';
+import { obtenerMapaStock } from '../../server/stock.js';
 import {
   TIENDA,
   crearStripe,
@@ -60,6 +61,7 @@ export async function POST({ request }) {
   const lineItems = [];
   const resumenIds = [];
   let subtotalCentimos = 0;
+  const mapaStock = await obtenerMapaStock();
 
   for (const item of items) {
     const joya = productos.find((p) => p.id === item?.id);
@@ -67,7 +69,7 @@ export async function POST({ request }) {
       return responder({ error: 'Producto no válido' }, 400);
     }
 
-    const stockReal = Number(joya.stock ?? 0);
+    const stockReal = mapaStock[joya.id]?.stock ?? Number(joya.stock ?? 0);
     if (stockReal <= 0) {
       return responder({ error: `Agotado (OUT OF STOCK): ${joya.nombre}` }, 400);
     }

@@ -433,5 +433,37 @@ const cartConfig = {
     }
   });
 
+  async function syncLiveStock(): Promise<void> {
+    try {
+      const res = await fetch('/api/stock', { cache: 'no-store' });
+      if (!res.ok) return;
+      const liveStock = (await res.json()) as Record<string, number>;
+
+      for (const [id, stock] of Object.entries(liveStock)) {
+        const prod = config.catalog[id];
+        if (!prod || typeof stock !== 'number') continue;
+        prod.stock = stock;
+        prod.maxPermitido = stock <= 0 ? 0 : Math.min(stock, 2);
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-add-to-cart]').forEach((btn) => {
+        const id = btn.dataset.id ?? '';
+        const prod = config.catalog[id];
+        if (!prod) return;
+        if (prod.stock <= 0) {
+          btn.textContent = 'OUT OF STOCK';
+          btn.disabled = true;
+        }
+      });
+
+      renderCart();
+    } catch {
+      // Si falla la red, mantiene los datos locales
+    }
+  }
+
+  renderCart();
+  void syncLiveStock();
+  
   renderCart();
 </script>

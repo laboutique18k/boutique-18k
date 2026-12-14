@@ -1,5 +1,6 @@
 import { getSecret } from 'astro:env/server';
 import { crearStripe, registrarErrorStripe } from '../../server/pago.js';
+import { descontarStockVendido } from '../../server/stock.js';
 
 export const prerender = false;
 
@@ -14,11 +15,7 @@ export async function POST({ request }) {
   const packlinkKey = leerClave('PACKLINK_API_KEY');
 
   if (!sig || !webhookSecret || !packlinkKey) {
-    console.error('Faltan variables de entorno para webhook-stripe', {
-      tieneSig: Boolean(sig),
-      tieneWebhookSecret: Boolean(webhookSecret),
-      tienePacklinkKey: Boolean(packlinkKey),
-    });
+    console.error('Faltan variables de entorno para webhook-stripe');
     return new Response('Configuración incompleta', { status: 500 });
   }
 
@@ -39,12 +36,15 @@ export async function POST({ request }) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
+
+    // 1. Descuenta automáticamente el stock en Stripe
+    await descontarStockVendido(stripe, session.metadata?.productos, session.id);
+
+    // 2. Crea el borrador de envío en Packlink PRO
     const shipping = session.collected_information?.shipping_details || session.shipping_details;
     const customer = session.customer_details;
 
-    if (!shipping?.address || !customer) {
-      console.warn('Sesión sin dirección de envío o datos de cliente:', session.id);
-    } else {
+    if (shipping?.address && customer) {
       const partesNombre = (shipping.name || customer.name || 'Cliente').trim().split(/\s+/);
       const nombre = partesNombre[0];
       const apellidos = partesNombre.slice(1).join(' ') || '.';
@@ -95,8 +95,6 @@ export async function POST({ request }) {
         const respuestaTexto = await resPacklink.text();
         if (!resPacklink.ok) {
           console.error('Error Packlink PRO:', resPacklink.status, respuestaTexto);
-        } else {
-          console.log('Borrador creado en Packlink PRO:', respuestaTexto);
         }
       } catch (error) {
         registrarErrorStripe(error);
@@ -108,4 +106,4 @@ export async function POST({ request }) {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
-}
+}s
