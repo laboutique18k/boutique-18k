@@ -50,4 +50,12 @@ const estado = t(pagado ? "exito.ok" : "exito.estado");
       </div>
     </div>
   </main>
+
+  {pagado && (
+    <script is:inline>
+      try {
+        localStorage.removeItem('lb18k_cart_v1');
+      } catch (_) {}
+    </script>
+  )}
 </MainLayout>
