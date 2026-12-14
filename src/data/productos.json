@@ -4,7 +4,9 @@
     "nombre": "Pulsera de oro 18K con bolitas",
     "categoria": "Pulseras",
     "coleccion": true,
-    "precio": 155,
+    "precio": 159,
+    "stock": 2,
+    "maxPorPedido": 2,
     "imagen": "/images/pulseraBola1.jpeg",
     "imagenes": [
       "/images/pulseraBola1.jpeg",
@@ -17,7 +19,9 @@
     "nombre": "Pulsera de oro 18K cordón de soga",
     "categoria": "Pulseras",
     "coleccion": true,
-    "precio": 159,
+    "precio": 175,
+    "stock": 2,
+    "maxPorPedido": 2,
     "imagen": "/images/pulseraCordon1.jpeg",
     "imagenes": [
       "/images/pulseraCordon1.jpeg",

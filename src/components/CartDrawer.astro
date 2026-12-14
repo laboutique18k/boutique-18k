@@ -1,0 +1,437 @@
+---
+// src/components/CartDrawer.astro
+import productos from '../data/productos.json';
+import { useTranslations } from '../I18n/ui';
+
+export interface Props {
+  lang?: string;
+}
+
+const { lang = 'es' } = Astro.props;
+const t = useTranslations(lang);
+
+const catalog = Object.fromEntries(
+  productos.map((joya) => {
+    const stock = 'stock' in joya ? Number(joya.stock) : 0;
+    const maxConfig = 'maxPorPedido' in joya ? Number(joya.maxPorPedido) : 2;
+    return [
+      joya.id,
+      {
+        id: joya.id,
+        nombre: t(`producto.${joya.id}`, joya.nombre),
+        precio: Number(joya.precio),
+        imagen: joya.imagen,
+        stock,
+        maxPermitido: Math.min(stock, maxConfig, 2),
+      },
+    ];
+  }),
+);
+
+const cartConfig = {
+  lang,
+  catalog,
+  textos: {
+    vacia: t('cesta.vacia'),
+    bannerInfo: t('cesta.banner.info'),
+    bannerGratisEs: t('cesta.banner.gratis_es'),
+    bannerGratisEu: t('cesta.banner.gratis_eu'),
+    bannerFalta: t('cesta.banner.falta'),
+    gratis: t('cesta.gratis'),
+    impuestos: t('cesta.impuestos'),
+    finalizar: t('cesta.finalizar'),
+    redirigiendo: t('cesta.redirigiendo'),
+    maxUnidad: t('cesta.max_unidad'),
+    eliminar: t('cesta.eliminar'),
+    errorPago: t('ficha.error'),
+  },
+};
+---
+
+<div id="cart-backdrop" class="fixed inset-0 bg-noir/45 backdrop-blur-xs z-50" hidden></div>
+
+<aside
+  id="cart-drawer"
+  data-lang={lang}
+  aria-hidden="true"
+  class="cart-drawer fixed top-0 right-0 w-[min(420px,100vw)] h-dvh bg-marfil text-noir border-l border-oro/35 z-50 flex flex-col shadow-2xl"
+>
+  <div class="flex items-center justify-between px-6 py-5 border-b border-oro/25">
+    <span class="text-xs tracking-[0.22em] uppercase font-medium border-b border-noir pb-1">
+      {t('cesta')} [<span id="cart-count">0</span>]
+    </span>
+    <button
+      type="button"
+      id="close-cart"
+      aria-label={t('cesta.cerrar')}
+      class="text-xl leading-none text-humo hover:text-noir cursor-pointer p-1"
+    >
+      ✕
+    </button>
+  </div>
+
+  <div
+    id="shipping-banner"
+    class="px-6 py-2.5 bg-arena/80 border-b border-oro/25 text-xs text-noir tracking-wide"
+  >
+    {t('cesta.banner.info')}
+  </div>
+
+  <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-5"></div>
+
+  <div class="px-6 py-5 border-t border-oro/25 bg-arena/45">
+    <div class="mb-4">
+      <label for="shipping-zone" class="block text-[11px] tracking-[0.18em] uppercase text-humo mb-1.5">
+        {t('cesta.destino')}
+      </label>
+      <select
+        id="shipping-zone"
+        class="w-full px-3 py-2.5 border border-oro/40 bg-marfil text-xs text-noir outline-none focus:border-noir"
+      >
+        <option value="ES_PT">{t('cesta.zona.es')}</option>
+        <option value="EU">{t('cesta.zona.eu')}</option>
+      </select>
+    </div>
+
+    <div class="flex justify-between text-sm mb-2">
+      <span class="text-humo">{t('cesta.subtotal')}</span>
+      <span id="cart-subtotal">0,00 €</span>
+    </div>
+    <div class="flex justify-between text-sm mb-2">
+      <span class="text-humo">{t('cesta.envio')}</span>
+      <span id="cart-shipping" class="font-medium">{t('cesta.gratis')}</span>
+    </div>
+    <div class="flex justify-between text-base font-normal pt-2.5 mt-2.5 border-t border-oro/25">
+      <span>{t('cesta.total')}</span>
+      <span><small class="text-xs text-humo mr-1">EUR</small><strong id="cart-total" class="font-medium">0,00 €</strong></span>
+    </div>
+
+    <p class="text-[11.5px] text-humo leading-relaxed mt-1.5 mb-5">
+      <span id="cart-vat-line"></span><br />
+      {t('cesta.iva')}
+    </p>
+
+    <button
+      type="button"
+      id="checkout-btn"
+      class="btn bg-noir text-marfil w-full py-4 justify-center disabled:opacity-45 disabled:cursor-not-allowed"
+    >
+      {t('cesta.finalizar')}
+    </button>
+  </div>
+</aside>
+
+<script type="application/json" id="cart-config" set:html={JSON.stringify(cartConfig)}></script>
+
+<style>
+  .cart-drawer {
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .cart-drawer.open {
+    transform: translateX(0);
+  }
+</style>
+
+<script>
+  interface CatalogProduct {
+    id: string;
+    nombre: string;
+    precio: number;
+    imagen: string;
+    stock: number;
+    maxPermitido: number;
+  }
+
+  interface StoredItem {
+    id: string;
+    cantidad: number;
+  }
+
+  interface CartConfig {
+    lang: string;
+    catalog: Record<string, CatalogProduct>;
+    textos: {
+      vacia: string;
+      bannerInfo: string;
+      bannerGratisEs: string;
+      bannerGratisEu: string;
+      bannerFalta: string;
+      gratis: string;
+      impuestos: string;
+      finalizar: string;
+      redirigiendo: string;
+      maxUnidad: string;
+      eliminar: string;
+      errorPago: string;
+    };
+  }
+
+  type ShippingZone = 'ES_PT' | 'EU';
+
+  const configRaw = document.getElementById('cart-config')?.textContent;
+  const config: CartConfig = configRaw
+    ? (JSON.parse(configRaw) as CartConfig)
+    : {
+        lang: 'es',
+        catalog: {},
+        textos: {
+          vacia: '',
+          bannerInfo: '',
+          bannerGratisEs: '',
+          bannerGratisEu: '',
+          bannerFalta: '{monto}',
+          gratis: 'GRATIS',
+          impuestos: '{monto}',
+          finalizar: 'FINALIZAR COMPRA',
+          redirigiendo: '...',
+          maxUnidad: '{max}',
+          eliminar: 'Eliminar',
+          errorPago: 'Error',
+        },
+      };
+
+  const LOCALES: Record<string, string> = { en: 'en-GB', pt: 'pt-PT' };
+  const locale = LOCALES[config.lang] ?? config.lang;
+  const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
+  const formatEUR = (n: number): string => formatter.format(n);
+
+  const SHIPPING_RULES: Record<ShippingZone, { base: number; freeFrom: number }> = {
+    ES_PT: { base: 3.5, freeFrom: 100 },
+    EU: { base: 7.95, freeFrom: 250 },
+  };
+
+  const STORAGE_KEY = 'lb18k_cart_v1';
+
+  let cart: StoredItem[] = [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as Array<{ id?: string; cantidad?: number }>;
+      cart = parsed
+        .filter((i): i is StoredItem => typeof i.id === 'string' && typeof i.cantidad === 'number')
+        .map((i) => ({ id: i.id, cantidad: i.cantidad }));
+    }
+  } catch {
+    cart = [];
+  }
+
+  const drawer = document.getElementById('cart-drawer') as HTMLElement | null;
+  const backdrop = document.getElementById('cart-backdrop') as HTMLElement | null;
+  const itemsContainer = document.getElementById('cart-items') as HTMLElement | null;
+  const zoneSelect = document.getElementById('shipping-zone') as HTMLSelectElement | null;
+  const checkoutBtn = document.getElementById('checkout-btn') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('close-cart') as HTMLButtonElement | null;
+  const shippingBanner = document.getElementById('shipping-banner') as HTMLElement | null;
+
+  function openCart(): void {
+    if (!drawer || !backdrop) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    backdrop.hidden = false;
+  }
+
+  function closeCart(): void {
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    backdrop.hidden = true;
+  }
+
+  function renderCart(): void {
+    if (!itemsContainer || !zoneSelect || !checkoutBtn) return;
+
+    // Sincroniza cantidades con el catálogo actual en el idioma activo
+    const activeItems = cart
+      .map((item) => {
+        const prod = config.catalog[item.id];
+        if (!prod || prod.stock <= 0 || prod.maxPermitido <= 0) return null;
+        const cantidad = Math.min(Math.max(1, item.cantidad), prod.maxPermitido);
+        return { ...prod, cantidad };
+      })
+      .filter((x): x is CatalogProduct & { cantidad: number } => x !== null);
+
+    cart = activeItems.map(({ id, cantidad }) => ({ id, cantidad }));
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignorar si el almacenamiento está bloqueado
+    }
+
+    const totalCount = activeItems.reduce((acc, item) => acc + item.cantidad, 0);
+    document.querySelectorAll('[data-cart-badge], #cart-count').forEach((el) => {
+      el.textContent = String(totalCount);
+    });
+
+    if (activeItems.length === 0) {
+      itemsContainer.innerHTML = `<p class="text-sm text-humo">${config.textos.vacia}</p>`;
+      checkoutBtn.disabled = true;
+    } else {
+      checkoutBtn.disabled = false;
+      itemsContainer.innerHTML = activeItems
+        .map(
+          (item) => `
+          <div class="grid grid-cols-[72px_1fr_auto] gap-3.5 pb-4 mb-4 border-b border-oro/20">
+            <img src="${item.imagen}" alt="${item.nombre}" class="w-[72px] h-[72px] object-cover border border-oro/25" />
+            <div>
+              <p class="font-serif text-base leading-snug text-noir mb-0.5">${item.nombre}</p>
+              <p class="text-xs text-humo mb-2.5">${formatEUR(item.precio)}</p>
+              <div class="inline-flex items-center border border-oro/40 bg-white/60">
+                <button type="button" data-action="dec" data-id="${item.id}" class="w-7 h-7 text-sm cursor-pointer">−</button>
+                <span class="px-2.5 text-xs">${item.cantidad}</span>
+                <button
+                  type="button"
+                  data-action="inc"
+                  data-id="${item.id}"
+                  ${item.cantidad >= item.maxPermitido ? 'disabled' : ''}
+                  class="w-7 h-7 text-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                >+</button>
+              </div>
+              <small class="block text-[10.5px] text-humo mt-1">
+                ${config.textos.maxUnidad.replace('{max}', String(item.maxPermitido))}
+              </small>
+            </div>
+            <button
+              type="button"
+              data-action="remove"
+              data-id="${item.id}"
+              class="text-[11px] text-humo hover:text-noir underline underline-offset-4 self-start cursor-pointer"
+            >
+              ${config.textos.eliminar}
+            </button>
+          </div>`
+        )
+        .join('');
+    }
+
+    const zone = (zoneSelect.value === 'EU' ? 'EU' : 'ES_PT') as ShippingZone;
+    const rule = SHIPPING_RULES[zone];
+    const subtotal = activeItems.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+    const isFree = activeItems.length > 0 && subtotal >= rule.freeFrom;
+    const shipping = activeItems.length === 0 ? 0 : isFree ? 0 : rule.base;
+    const total = subtotal + shipping;
+    const vatIncluded = total - total / 1.21;
+
+    if (shippingBanner) {
+      if (activeItems.length === 0) {
+        shippingBanner.textContent = config.textos.bannerInfo;
+        shippingBanner.className = 'px-6 py-2.5 bg-arena/80 border-b border-oro/25 text-xs text-noir tracking-wide';
+      } else if (isFree) {
+        shippingBanner.textContent =
+          zone === 'ES_PT' ? config.textos.bannerGratisEs : config.textos.bannerGratisEu;
+        shippingBanner.className = 'px-6 py-2.5 bg-[#eef5ee] border-b border-[#c5dec5] text-xs text-[#1f5c2e] font-medium';
+      } else {
+        const falta = Math.max(0, rule.freeFrom - subtotal);
+        shippingBanner.textContent = config.textos.bannerFalta.replace('{monto}', formatEUR(falta));
+        shippingBanner.className = 'px-6 py-2.5 bg-arena/80 border-b border-oro/25 text-xs text-noir tracking-wide';
+      }
+    }
+
+    const elSubtotal = document.getElementById('cart-subtotal');
+    const elShipping = document.getElementById('cart-shipping');
+    const elTotal = document.getElementById('cart-total');
+    const elVatLine = document.getElementById('cart-vat-line');
+
+    if (elSubtotal) elSubtotal.textContent = formatEUR(subtotal);
+    if (elShipping) {
+      elShipping.textContent = activeItems.length > 0 && isFree ? config.textos.gratis : formatEUR(shipping);
+    }
+    if (elTotal) elTotal.textContent = formatEUR(total);
+    if (elVatLine) {
+      elVatLine.textContent = config.textos.impuestos.replace('{monto}', formatEUR(vatIncluded));
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-add-to-cart]').forEach((btn) => {
+    const id = btn.dataset.id ?? '';
+    const prod = config.catalog[id];
+    const stock = prod ? prod.stock : Number(btn.dataset.stock ?? 0);
+
+    if (stock <= 0) {
+      btn.textContent = 'OUT OF STOCK';
+      btn.disabled = true;
+      return;
+    }
+
+    btn.addEventListener('click', () => {
+      const maxPermitido = prod ? prod.maxPermitido : Math.min(stock, Number(btn.dataset.max ?? 2), 2);
+      if (!id || maxPermitido <= 0) return;
+
+      const existing = cart.find((i) => i.id === id);
+      if (existing) {
+        if (existing.cantidad < maxPermitido) existing.cantidad += 1;
+      } else {
+        cart.push({ id, cantidad: 1 });
+      }
+      renderCart();
+      openCart();
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-open-cart]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      renderCart();
+      openCart();
+    });
+  });
+
+  itemsContainer?.addEventListener('click', (e: MouseEvent) => {
+    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-action]');
+    if (!target) return;
+
+    const id = target.dataset.id;
+    const action = target.dataset.action;
+    if (!id || !action) return;
+
+    const item = cart.find((i) => i.id === id);
+    const prod = config.catalog[id];
+    if (!item || !prod) return;
+
+    if (action === 'inc' && item.cantidad < prod.maxPermitido) item.cantidad += 1;
+    if (action === 'dec') {
+      item.cantidad -= 1;
+      if (item.cantidad <= 0) cart = cart.filter((i) => i.id !== id);
+    }
+    if (action === 'remove') cart = cart.filter((i) => i.id !== id);
+
+    renderCart();
+  });
+
+  zoneSelect?.addEventListener('change', renderCart);
+  closeBtn?.addEventListener('click', closeCart);
+  backdrop?.addEventListener('click', closeCart);
+
+  checkoutBtn?.addEventListener('click', async () => {
+    if (!zoneSelect) return;
+    checkoutBtn.disabled = true;
+    checkoutBtn.textContent = config.textos.redirigiendo;
+
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart.map((i) => ({ id: i.id, cantidad: i.cantidad })),
+          zone: zoneSelect.value,
+          lang: config.lang,
+        }),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert(data.error ?? config.textos.errorPago);
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = config.textos.finalizar;
+      }
+    } catch {
+      alert(config.textos.errorPago);
+      checkoutBtn.disabled = false;
+      checkoutBtn.textContent = config.textos.finalizar;
+    }
+  });
+
+  renderCart();
+</script>

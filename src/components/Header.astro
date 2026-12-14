@@ -7,7 +7,11 @@ import { useTranslations } from "../I18n/ui";
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const enlaces = [
-  { href: `/${lang}/catalogo?tipo=pulseras`, texto: t("categoria.Pulseras"), tipo: "pulseras" },
+  {
+    href: `/${lang}/catalogo?tipo=pulseras`,
+    texto: t("categoria.Pulseras"),
+    tipo: "pulseras",
+  },
   { href: `/${lang}/catalogo`, texto: t("coleccion"), tipo: "" },
 ];
 const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -16,30 +20,42 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
 
 <header
   data-cabecera
-  class:list={["cabecera fixed top-0 inset-x-0 z-50 text-marfil", !sobrePortada && "fija"]}
+  class:list={[
+    "cabecera fixed top-0 inset-x-0 z-50 text-marfil",
+    !sobrePortada && "fija",
+  ]}
 >
-  <nav
-    class="barra relative flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-4 sm:px-10 py-3 sm:py-5 border-b"
-  >
-    <a href={`/${lang}/`} class="font-serif text-xl sm:text-2xl tracking-[0.24em] sm:tracking-[0.32em] uppercase whitespace-nowrap">
+  <nav class="barra relative flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-4 sm:px-10 py-3 sm:py-5 border-b">
+    <a
+      href={`/${lang}/`}
+      class="font-serif text-xl sm:text-2xl tracking-[0.24em] sm:tracking-[0.32em] uppercase whitespace-nowrap"
+    >
       La Boutique
     </a>
 
     <ul class="sm:ml-auto flex items-center gap-1 sm:gap-2 text-[10px] sm:text-[11px] tracking-[0.18em] min-[360px]:tracking-[0.3em] uppercase">
-      {
-        enlaces.map(({ href, texto, tipo }) => (
-          <li>
-            <a
-              href={href}
-              data-nav-tipo={tipo}
-              aria-current={ruta === href ? "page" : undefined}
-              class="enlace relative block px-2 min-[360px]:px-3 sm:px-4 py-2 active:text-oro transition-colors"
-            >
-              {texto}
-            </a>
-          </li>
-        ))
-      }
+      {enlaces.map(({ href, texto, tipo }) => (
+        <li>
+          <a
+            href={href}
+            data-nav-tipo={tipo}
+            aria-current={ruta === href ? "page" : undefined}
+            class="enlace relative block px-2 min-[360px]:px-3 sm:px-4 py-2 active:text-oro transition-colors"
+          >
+            {texto}
+          </a>
+        </li>
+      ))}
+
+      <li>
+        <button
+          type="button"
+          data-open-cart
+          class="enlace relative block px-2 min-[360px]:px-3 sm:px-4 py-2 active:text-oro transition-colors uppercase cursor-pointer"
+        >
+          {t("cesta")} [<span data-cart-badge>0</span>]
+        </button>
+      </li>
     </ul>
 
     {/* En /exito no hay selector: recargaría la página sin el identificador del pago */}
@@ -53,13 +69,15 @@ const sobrePortada = /^\/(es|fr|it|en|nl|pt)$/.test(ruta);
         var tipo = new URLSearchParams(location.search).get("tipo") || "";
         var esCatalogo = /^\/(es|fr|it|en|nl|pt)\/catalogo$/.test(path);
 
-        document.querySelectorAll("[data-cabecera] [data-nav-tipo]").forEach(function (a) {
-          var coincide = esCatalogo
-            ? a.dataset.navTipo === tipo
-            : path === a.getAttribute("href");
-          if (coincide) a.setAttribute("aria-current", "page");
-          else a.removeAttribute("aria-current");
-        });
+        document
+          .querySelectorAll("[data-cabecera] [data-nav-tipo]")
+          .forEach(function (a) {
+            var coincide = esCatalogo
+              ? a.dataset.navTipo === tipo
+              : path === a.getAttribute("href");
+            if (coincide) a.setAttribute("aria-current", "page");
+            else a.removeAttribute("aria-current");
+          });
       }
 
       marcarActivo();

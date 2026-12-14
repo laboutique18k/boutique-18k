@@ -36,7 +36,14 @@ const textos = {
   'info.oro': ["Oro 18K", "Or 18 carats", "Oro 18K", "18ct gold", "18K goud", "Ouro 18K"],
   'info.oro.texto': ["750 milésimas de oro", "750 millièmes d'or", "750 millesimi d'oro", "750 parts of gold per thousand", "750 duizendste delen goud", "750 milésimas de ouro"],
   'info.envios': ["Envíos", "Livraison", "Spedizioni", "Delivery", "Verzending", "Envios"],
-  'info.envios.texto': ["Territorios, costes y plazos se publicarán antes de abrir la tienda", "Les zones, frais et délais de livraison seront publiés avant l'ouverture de la boutique", "Zone, costi e tempi di consegna saranno pubblicati prima dell'apertura del negozio", "Delivery areas, costs and times will be published before the shop opens", "Bezorggebieden, kosten en levertijden worden vóór de opening van de winkel gepubliceerd", "Os territórios, custos e prazos serão publicados antes da abertura da loja"],
+  'info.envios.texto': [
+    "Envío gratuito en pedidos superiores a 100 € en España y Portugal (y desde 250 € en la UE)",
+    "Livraison offerte dès 100 € en Espagne et au Portugal (et dès 250 € dans l'UE)",
+    "Spedizione gratuita per ordini superiori a 100 € in Spagna e Portogallo (e da 250 € nell'UE)",
+    "Free shipping on orders over €100 in Spain & Portugal (and over €250 in the EU)",
+    "Gratis verzending bij bestellingen boven € 100 in Spanje en Portugal (en vanaf € 250 in de EU)",
+    "Envio gratuito em encomendas superiores a 100 € em Espanha e Portugal (e a partir de 250 € na UE)"
+  ],
   'info.dias': ["14 días", "14 jours", "14 giorni", "14 days", "14 dagen", "14 dias"],
   'info.dias.texto': ["Tienes 14 días naturales desde la recepción para desistir", "Vous disposez de 14 jours calendaires après réception pour vous rétracter", "Hai 14 giorni di calendario dalla ricezione per recedere", "You have 14 calendar days from receipt to withdraw from the contract", "Je hebt na ontvangst 14 kalenderdagen om de aankoop te herroepen", "Tem 14 dias de calendário após a receção para exercer o direito de livre resolução"],
   'info.pago.texto': ["El pago se realizará en la página de Stripe", "Le paiement s'effectuera sur la page de Stripe", "Il pagamento si effettuerà sulla pagina di Stripe", "Payment will be made on Stripe's page", "De betaling zal via de pagina van Stripe verlopen", "O pagamento será efetuado na página da Stripe"],
@@ -63,6 +70,30 @@ const textos = {
   'ficha.error': ["Error: inténtalo de nuevo", "Erreur : veuillez réessayer", "Errore: riprova", "Error: please try again", "Fout: probeer het opnieuw", "Erro: tente novamente"],
   'ficha.proximamente': ["Próximamente", "Prochainement", "Prossimamente", "Coming soon", "Binnenkort", "Em breve"],
 
+  // Cesta lateral y envío gratuito
+ // Cesta lateral y envío gratuito
+  'cesta': ["Cesta", "Panier", "Carrello", "Cart", "Winkelwagen", "Cesto"],
+  'cesta.cerrar': ["Cerrar cesta", "Fermer le panier", "Chiudi carrello", "Close cart", "Winkelwagen sluiten", "Fechar cesto"],
+  'cesta.vacia': ["Tu cesta está vacía.", "Votre panier est vide.", "Il tuo carrello è vuoto.", "Your cart is empty.", "Je winkelwagen is leeg.", "O seu cesto está vazio."],
+  'cesta.banner.info': ["Envío gratis en pedidos superiores a 100 € (ES/PT) o 250 € (UE)", "Livraison offerte dès 100 € d'achat (ES/PT) ou 250 € (UE)", "Spedizione gratuita per ordini superiori a 100 € (ES/PT) o 250 € (UE)", "Free shipping on orders over €100 (ES/PT) or €250 (EU)", "Gratis verzending bij bestellingen boven € 100 (ES/PT) of € 250 (EU)", "Envio gratuito em encomendas superiores a 100 € (ES/PT) ou 250 € (UE)"],
+  'cesta.banner.gratis_es': ["✓ Envío gratuito aplicado (pedido superior a 100 €)", "✓ Livraison offerte appliquée (commande supérieure à 100 €)", "✓ Spedizione gratuita applicata (ordine superiore a 100 €)", "✓ Free shipping applied (order over €100)", "✓ Gratis verzending toegepast (bestelling boven € 100)", "✓ Envio gratuito aplicado (encomenda superior a 100 €)"],
+  'cesta.banner.gratis_eu': ["✓ Envío gratuito en Europa aplicado (pedido superior a 250 €)", "✓ Livraison offerte en Europe appliquée (commande supérieure à 250 €)", "✓ Spedizione gratuita in Europa applicata (ordine superiore a 250 €)", "✓ Free European shipping applied (order over €250)", "✓ Gratis Europese verzending toegepast (bestelling boven € 250)", "✓ Envio gratuito na Europa aplicado (encomenda superior a 250 €)"],
+  'cesta.banner.falta': ["Añade {monto} más para conseguir envío gratuito", "Ajoutez {monto} pour bénéficier de la livraison offerte", "Aggiungi {monto} per ottenere la spedizione gratuita", "Add {monto} more for free shipping", "Voeg nog {monto} toe voor gratis verzending", "Adicione mais {monto} para obter envio gratuito"],
+  'cesta.destino': ["Destino de envío", "Destination de livraison", "Destinazione di spedizione", "Shipping destination", "Verzendbestemming", "Destino de envio"],
+  'cesta.zona.es': ["España y Portugal — Gratis desde 100 €", "Espagne et Portugal — Offerte dès 100 €", "Spagna e Portogallo — Gratuita da 100 €", "Spain & Portugal — Free over €100", "Spanje en Portugal — Gratis vanaf € 100", "Espanha e Portugal — Grátis desde 100 €"],
+  'cesta.zona.eu': ["Resto de Europa (UE) — 7,95 € · Gratis desde 250 €", "Reste de l'Europe (UE) — 7,95 € · Offerte dès 250 €", "Resto d'Europa (UE) — 7,95 € · Gratuita da 250 €", "Rest of Europe (EU) — €7.95 · Free over €250", "Rest van Europa (EU) — € 7,95 · Gratis vanaf € 250", "Resto da Europa (UE) — 7,95 € · Grátis desde 250 €"],
+  'cesta.subtotal': ["Subtotal", "Sous-total", "Subtotale", "Subtotal", "Subtotaal", "Subtotal"],
+  'cesta.envio': ["Envío", "Livraison", "Spedizione", "Shipping", "Verzending", "Envio"],
+  'cesta.gratis': ["GRATIS", "GRATUIT", "GRATIS", "FREE", "GRATIS", "GRÁTIS"],
+  'cesta.total': ["Total", "Total", "Totale", "Total", "Totaal", "Total"],
+  'cesta.impuestos': ["Incluye {monto} de impuestos", "Dont {monto} de taxes", "Include {monto} di imposte", "Includes {monto} in taxes", "Inclusief {monto} belasting", "Inclui {monto} de impostos"],
+  'cesta.iva': ["IVA 21%", "TVA 21 %", "IVA 21%", "VAT 21%", "Btw 21%", "IVA 21%"],
+  'cesta.finalizar': ["FINALIZAR COMPRA", "FINALISER LA COMMANDE", "COMPLETA L'ACQUISTO", "CHECKOUT", "AFREKENEN", "FINALIZAR COMPRA"],
+  'cesta.redirigiendo': ["REDIRIGIENDO A PAGO...", "REDIRECTION VERS LE PAIEMENT...", "REINDIRIZZAMENTO AL PAGAMENTO...", "REDIRECTING TO PAYMENT...", "DOORVERWIJZEN NAAR BETALING...", "A REDIRECIONAR PARA O PAGAMENTO..."],
+  'cesta.max_unidad': ["Máx. {max} ud. por pedido", "Max. {max} u. par commande", "Max. {max} pz. per ordine", "Max. {max} per order", "Max. {max} st. per bestelling", "Máx. {max} un. por encomenda"],
+  'cesta.eliminar': ["Eliminar", "Supprimer", "Rimuovi", "Remove", "Verwijderen", "Remover"],
+  'ficha.envio_gratis': ["Gratis desde 100 € (ES/PT) · 250 € (UE)", "Offerte dès 100 € (ES/PT) · 250 € (UE)", "Gratuita da 100 € (ES/PT) · 250 € (UE)", "Free over €100 (ES/PT) · €250 (EU)", "Gratis vanaf € 100 (ES/PT) · € 250 (EU)", "Grátis desde 100 € (ES/PT) · 250 € (UE)"],
+  
   // Contacto
   'contacto': ["Contacto", "Contact", "Contatti", "Contact", "Contact", "Contacto"],
   'contacto.antetitulo': ["Asesoramiento", "Conseils", "Consulenza", "Advice", "Advies", "Aconselhamento"],
