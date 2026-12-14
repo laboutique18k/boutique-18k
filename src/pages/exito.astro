@@ -55,6 +55,9 @@ const estado = t(pagado ? "exito.ok" : "exito.estado");
     <script is:inline>
       try {
         localStorage.removeItem('lb18k_cart_v1');
+        localStorage.removeItem('boutique_codigo_bienvenida_v1');
+        localStorage.setItem('boutique_bienvenida_usada_v1', '1');
+        sessionStorage.removeItem('boutique_recordatorio_temp_v1');
       } catch (_) {}
     </script>
   )}

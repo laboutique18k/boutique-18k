@@ -243,8 +243,16 @@ const t = textos[claveIdioma];
 
 <script is:inline>
   (function () {
-    var CLAVE_CODIGO = 'boutique_codigo_bienvenida_v1';
+    var CLAVE_ANTIGUA = 'boutique_codigo_bienvenida_v1';
+    var CLAVE_USADO = 'boutique_bienvenida_usada_v1';
     var CLAVE_SESION = 'boutique_popup_cerrado_sesion';
+    var CLAVE_TEMP = 'boutique_recordatorio_temp_v1';
+    var DURACION_MS = 90000; // 90 segundos si cierra el popup sin copiar
+
+    // Limpia la clave permanente antigua para que no vuelva a salir al entrar a la web
+    try {
+      localStorage.removeItem(CLAVE_ANTIGUA);
+    } catch (_) {}
 
     var modal = document.getElementById('popup-descuento');
     var caja = document.getElementById('popup-descuento-caja');
@@ -254,37 +262,64 @@ const t = textos[claveIdioma];
 
     if (location.pathname.includes('/exito')) return;
 
-    function mostrarRecordatorio(codigo) {
-      if (!recordatorio || !recordatorioCodigo || !codigo) return;
+    var timerOcultar = null;
+    var codigoActual = '';
+    var yaCopiado = false;
+
+    function eliminarRecordatorio() {
+      clearTimeout(timerOcultar);
+      try {
+        sessionStorage.removeItem(CLAVE_TEMP);
+      } catch (_) {}
+      if (recordatorio) recordatorio.hidden = true;
+    }
+
+    function mostrarRecordatorioTemporal(codigo, msRestantes) {
+      if (!recordatorio || !recordatorioCodigo || !codigo || msRestantes <= 0) {
+        eliminarRecordatorio();
+        return;
+      }
+      codigoActual = codigo;
       recordatorioCodigo.textContent = codigo;
       recordatorio.hidden = false;
+
+      clearTimeout(timerOcultar);
+      timerOcultar = setTimeout(eliminarRecordatorio, msRestantes);
     }
 
-    // Si ya tiene código generado en este navegador, mostramos solo la etiqueta discreta
-    var codigoGuardado = null;
+    if (recordatorio && recordatorioCodigo) {
+      recordatorio.addEventListener('click', function () {
+        if (!codigoActual) return;
+        yaCopiado = true;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(codigoActual).catch(function () {});
+        }
+        recordatorioCodigo.textContent = recordatorio.dataset.textoCopiado || 'Copiado';
+        clearTimeout(timerOcultar);
+        try {
+          sessionStorage.removeItem(CLAVE_TEMP);
+        } catch (_) {}
+        setTimeout(eliminarRecordatorio, 1200);
+      });
+    }
+
+    // Si cerró el popup sin copiar hace menos de 90s en esta pestaña, muestra solo el tiempo restante
     try {
-      codigoGuardado = localStorage.getItem(CLAVE_CODIGO);
+      var tempRaw = sessionStorage.getItem(CLAVE_TEMP);
+      if (tempRaw) {
+        var temp = JSON.parse(tempRaw);
+        var restante = Number(temp.expira || 0) - Date.now();
+        if (temp.codigo && restante > 0) {
+          mostrarRecordatorioTemporal(temp.codigo, restante);
+        } else {
+          sessionStorage.removeItem(CLAVE_TEMP);
+        }
+      }
     } catch (_) {}
 
-    if (codigoGuardado) {
-      mostrarRecordatorio(codigoGuardado);
-      if (recordatorio) {
-        recordatorio.addEventListener('click', function () {
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(codigoGuardado).catch(function () {});
-          }
-          var textoOriginal = recordatorioCodigo.textContent;
-          recordatorioCodigo.textContent = recordatorio.dataset.textoCopiado || 'Copiado';
-          setTimeout(function () {
-            recordatorioCodigo.textContent = textoOriginal;
-          }, 2000);
-        });
-      }
-      return;
-    }
-
-    // Si lo cerró en esta sesión sin pedir código, no lo volvemos a abrir hasta la próxima visita
+    // Si ya solicitó su código anteriormente, no volvemos a abrir el popup
     try {
+      if (localStorage.getItem(CLAVE_USADO) === '1') return;
       if (sessionStorage.getItem(CLAVE_SESION) === '1') return;
     } catch (_) {}
 
@@ -302,6 +337,18 @@ const t = textos[claveIdioma];
       try {
         sessionStorage.setItem(CLAVE_SESION, '1');
       } catch (_) {}
+
+      // Si generó el código y cerró el popup sin darle a "Copiar", lo deja 90s en la esquina
+      if (codigoActual && !yaCopiado) {
+        try {
+          sessionStorage.setItem(
+            CLAVE_TEMP,
+            JSON.stringify({ codigo: codigoActual, expira: Date.now() + DURACION_MS })
+          );
+        } catch (_) {}
+        mostrarRecordatorioTemporal(codigoActual, DURACION_MS);
+      }
+
       setTimeout(function () {
         modal.hidden = true;
       }, 450);
@@ -362,14 +409,14 @@ const t = textos[claveIdioma];
             return;
           }
 
+          codigoActual = data.code;
           try {
-            localStorage.setItem(CLAVE_CODIGO, data.code);
+            localStorage.setItem(CLAVE_USADO, '1');
           } catch (_) {}
 
           codigoValor.textContent = data.code;
           pasoForm.hidden = true;
           pasoCodigo.hidden = false;
-          mostrarRecordatorio(data.code);
         } catch (_) {
           if (msgError) {
             msgError.textContent = msgError.dataset.errGeneral;
@@ -384,6 +431,8 @@ const t = textos[claveIdioma];
     if (btnCopiar && codigoValor) {
       btnCopiar.addEventListener('click', function () {
         var codigo = codigoValor.textContent || '';
+        yaCopiado = true;
+        eliminarRecordatorio();
         if (navigator.clipboard && codigo) {
           navigator.clipboard.writeText(codigo).catch(function () {});
         }
@@ -396,6 +445,7 @@ const t = textos[claveIdioma];
 
     window.addEventListener('beforeunload', function () {
       clearTimeout(temporizador);
+      clearTimeout(timerOcultar);
     });
   })();
 </script>
